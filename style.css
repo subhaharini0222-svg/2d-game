@@ -479,6 +479,7 @@ h1 span {
   display: grid;
   grid-template-areas:
     "level pressure pressure status status status"
+    "difficulty difficulty difficulty difficulty difficulty difficulty"
     "score best align time music pause";
   grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, auto) auto auto auto;
   align-items: center;
@@ -540,6 +541,61 @@ h1 span {
 
 .hud-timer {
   grid-area: time;
+}
+
+.hud-difficulty {
+  display: grid;
+  grid-area: difficulty;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.hud-difficulty[hidden] {
+  display: none;
+}
+
+.hud-difficulty.is-warning {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #a06e2f;
+  border-radius: 3px;
+  background: #f5e1b4;
+}
+
+.hud-difficulty-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: #735633;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+#difficulty-warning {
+  color: #8a4c26;
+  text-align: right;
+}
+
+#difficulty-warning[hidden] {
+  display: none;
+}
+
+.hud-difficulty-track {
+  height: 0.45rem;
+  overflow: hidden;
+  border: 1px solid #735533;
+  border-radius: 999px;
+  background: #d3c09a;
+}
+
+.hud-difficulty-track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #71814a, #c0b669);
 }
 
 .hud-level strong,
@@ -1516,6 +1572,7 @@ canvas.mirror-dragging {
       "level score best align time"
       "pressure pressure pressure pressure pressure"
       "status status status status status"
+      "difficulty difficulty difficulty difficulty difficulty"
       "music music pause pause pause";
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.65rem;
@@ -1566,6 +1623,7 @@ canvas.mirror-dragging {
       "level score time"
       "pressure pressure pressure"
       "status status status"
+      "difficulty difficulty difficulty"
       "best align music"
       "pause pause pause";
     grid-template-columns: repeat(3, minmax(0, 1fr));

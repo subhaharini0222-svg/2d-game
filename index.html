@@ -156,6 +156,23 @@
                     20 seconds remaining!
                   </span>
                 </div>
+                <div class="hud-difficulty" id="level-one-difficulty" aria-label="Level 1 difficulty progress">
+                  <div class="hud-difficulty-heading">
+                    <span id="difficulty-stage-label">Difficulty 1 / 4 · Warm-up</span>
+                    <span id="difficulty-warning" role="status" aria-live="polite" hidden></span>
+                  </div>
+                  <div
+                    class="hud-difficulty-track"
+                    id="difficulty-progress"
+                    role="progressbar"
+                    aria-label="Level 1 difficulty progress"
+                    aria-valuemin="0"
+                    aria-valuemax="120"
+                    aria-valuenow="0"
+                  >
+                    <span id="difficulty-progress-fill"></span>
+                  </div>
+                </div>
                 <button class="music-toggle" id="music-toggle" type="button" aria-pressed="true">Music: On</button>
                 <button
                   class="pause-button"

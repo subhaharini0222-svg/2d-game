@@ -27,6 +27,11 @@ const alignmentCountValue = document.querySelector("#alignment-count");
 const remainingTimeValue = document.querySelector("#remaining-time");
 const lowTimeWarning = document.querySelector("#low-time-warning");
 const timerDisplay = document.querySelector(".hud-timer");
+const levelOneDifficulty = document.querySelector("#level-one-difficulty");
+const difficultyStageLabel = document.querySelector("#difficulty-stage-label");
+const difficultyWarning = document.querySelector("#difficulty-warning");
+const difficultyProgress = document.querySelector("#difficulty-progress");
+const difficultyProgressFill = document.querySelector("#difficulty-progress-fill");
 const collectorNotification = document.querySelector("#collector-notification");
 const mirrorAngleLabel = document.querySelector("#mirror-angle");
 const mirrorDirection = document.querySelector("#mirror-direction");
@@ -126,6 +131,11 @@ if (
   remainingTimeValue instanceof HTMLElement &&
   lowTimeWarning instanceof HTMLElement &&
   timerDisplay instanceof HTMLElement &&
+  levelOneDifficulty instanceof HTMLElement &&
+  difficultyStageLabel instanceof HTMLElement &&
+  difficultyWarning instanceof HTMLElement &&
+  difficultyProgress instanceof HTMLElement &&
+  difficultyProgressFill instanceof HTMLElement &&
   collectorNotification instanceof HTMLElement &&
   mirrorAngleLabel instanceof HTMLElement &&
   mirrorDirection instanceof HTMLElement &&
@@ -214,6 +224,7 @@ if (
     let highScore = 0;
     let alignmentCount = 0;
     let remainingTime = 120;
+    let levelOnePlayTime = 0;
     let activeLevel = 1;
     let levelTwoUnlocked = false;
     let levelOneTutorialCompleted = false;
@@ -366,6 +377,19 @@ if (
     }
 
     const levelOneAlignmentGoal = 5;
+    const levelOneDifficultyStages = [
+      { label: "Warm-up", speed: 1, alignmentTolerance: 1, inkPeriod: 1, pathStage: 0 },
+      { label: "Quickened", speed: 1.1, alignmentTolerance: 0.94, inkPeriod: 0.92, pathStage: 1 },
+      { label: "Weaving path", speed: 1.2, alignmentTolerance: 0.88, inkPeriod: 0.84, pathStage: 2 },
+      { label: "Final challenge", speed: 1.3, alignmentTolerance: 0.82, inkPeriod: 0.76, pathStage: 3 },
+    ];
+    const getLevelOneDifficultyIndex = () => Math.min(
+      levelOneDifficultyStages.length - 1,
+      Math.floor(levelOnePlayTime / 30),
+    );
+    const getLevelOneDifficulty = () => activeLevel === 1 && !tutorialActive
+      ? levelOneDifficultyStages[getLevelOneDifficultyIndex()]
+      : levelOneDifficultyStages[0];
     const levelTwoAlignmentGoalPerLane = 1;
     const levelTwoAlignmentGoal = levelTwoAlignmentGoalPerLane * 2;
     const difficultyProfiles = {
@@ -590,7 +614,8 @@ if (
 
       const schedules = activeLevel === 2 ? levelTwoSpillSchedules : spillSchedules;
       return schedules.map((schedule, index) => {
-        const periodMultiplier = getDifficultyProfile().inkPeriodMultiplier;
+        const progressionMultiplier = activeLevel === 1 ? getLevelOneDifficulty().inkPeriod : 1;
+        const periodMultiplier = getDifficultyProfile().inkPeriodMultiplier * progressionMultiplier;
         const period = schedule.period * periodMultiplier;
         const startAt = schedule.startAt * periodMultiplier;
         const phase = ((elapsed - startAt) % period + period) % period;
@@ -625,7 +650,10 @@ if (
     const getScene = (width, height) => {
       const sun = { x: width * 0.25, y: height * 0.15 };
       const mirror = { x: width * 0.47, y: height * 0.59 };
-      const speed = getDifficultyProfile().collectorSpeedMultiplier * (tutorialActive ? 0.4 : 1);
+      const progression = getLevelOneDifficulty();
+      const speed = getDifficultyProfile().collectorSpeedMultiplier
+        * (activeLevel === 1 ? progression.speed : 1)
+        * (tutorialActive ? 0.4 : 1);
       const collectorRadius = Math.min(
         Math.max(16, Math.min(width * 0.06, height * 0.13)),
         width / 2,
@@ -648,6 +676,23 @@ if (
       const lowerMovement = 0.78 * Math.sin(lowerPhase) + 0.22 * Math.sin(lowerPhase * 0.58 + 0.8);
       const upperDirection = 0.98 * (Math.cos(upperPhase) + 0.06 * Math.cos(upperPhase * 0.5 + 0.4)) >= 0;
       const lowerDirection = 1.27 * (0.78 * Math.cos(lowerPhase) + 0.1276 * Math.cos(lowerPhase * 0.58 + 0.8)) >= 0;
+      const levelOnePathStage = activeLevel === 1 && !tutorialActive ? progression.pathStage : 0;
+      const levelOnePhase = elapsed * 0.55 * speed;
+      let levelOneMovement = Math.sin(levelOnePhase);
+      let levelOneVelocity = Math.cos(levelOnePhase);
+      if (levelOnePathStage >= 1) {
+        levelOneMovement = 0.88 * levelOneMovement + 0.12 * Math.sin(levelOnePhase * 2.15 + 0.6);
+        levelOneVelocity = 0.55 * Math.cos(levelOnePhase) + 0.12 * 2.15 * Math.cos(levelOnePhase * 2.15 + 0.6);
+      }
+      if (levelOnePathStage >= 3) {
+        levelOneMovement += 0.07 * Math.sin(levelOnePhase * 3.1 + 1.1);
+        levelOneVelocity += 0.07 * 3.1 * Math.cos(levelOnePhase * 3.1 + 1.1);
+      }
+      const levelOneY = height * (
+        0.53
+        + (levelOnePathStage >= 2 ? 0.022 * Math.sin(elapsed * 0.87 * speed + 0.5) : 0)
+        + (levelOnePathStage >= 3 ? 0.01 * Math.sin(elapsed * 1.31 * speed + 1.2) : 0)
+      );
       const collectors = activeLevel === 2
         ? [
           {
@@ -666,10 +711,10 @@ if (
             collectorRadius,
             Math.min(
               width - collectorRadius,
-              collectorCenterX + Math.sin(elapsed * 0.55 * speed) * horizontalMovementRange,
+              collectorCenterX + levelOneMovement * horizontalMovementRange,
             ),
           ),
-          y: height * 0.53,
+          y: levelOneY,
           lane: "single",
         }];
       const collector = collectors[0];
@@ -733,8 +778,11 @@ if (
         const deltaY = target.y - mirror.y;
         const distanceAlongRay = deltaX * directionX + deltaY * directionY;
         const distanceFromRay = Math.abs(deltaX * directionY - deltaY * directionX);
+        const alignmentRadius = activeLevel === 1
+          ? collectorRadius * progression.alignmentTolerance + height * 0.012
+          : collectorRadius + height * 0.012;
         return distanceAlongRay > 0
-          && distanceFromRay <= collectorRadius + height * 0.012;
+          && distanceFromRay <= alignmentRadius;
       });
 
       return {
@@ -752,7 +800,7 @@ if (
           : null,
         collectorDirections: activeLevel === 2
           ? [upperDirection, lowerDirection]
-          : [Math.cos(elapsed * 0.55 * speed) >= 0],
+          : [levelOneVelocity >= 0],
         spills,
         beamBlocked,
         blockingSpill,
@@ -1278,6 +1326,7 @@ if (
       collectorMotionLabel.textContent = levelTwo ? "Independent lanes" : "Moving target";
       levelTwoProgressContainer.hidden = !levelTwo;
       tutorialPanel.hidden = levelTwo || !tutorialActive && !tutorialCompletePending;
+      levelOneDifficulty.hidden = levelTwo || tutorialActive || tutorialCompletePending;
       if (difficultyIndicator instanceof HTMLElement) {
         difficultyIndicator.textContent = difficulty === "challenging"
           ? "Challenging"
@@ -1328,6 +1377,24 @@ if (
       const lowTime = remainingTime <= 20;
       timerDisplay.classList.toggle("is-low-time", lowTime);
       lowTimeWarning.hidden = !lowTime;
+      const difficultyIndex = getLevelOneDifficultyIndex();
+      const difficultyStage = levelOneDifficultyStages[difficultyIndex];
+      const difficultyProgressValue = Math.min(120, Math.floor(levelOnePlayTime));
+      const difficultyProgressText = String(difficultyProgressValue);
+      difficultyProgressFill.style.transform = `scaleX(${difficultyProgressValue / 120})`;
+      difficultyProgress.setAttribute("aria-valuenow", difficultyProgressText);
+      difficultyStageLabel.textContent = `Difficulty ${difficultyIndex + 1} / 4 · ${difficultyStage.label}`;
+      const nextDifficultyAt = (difficultyIndex + 1) * 30;
+      const warningSeconds = nextDifficultyAt - levelOnePlayTime;
+      difficultyWarning.hidden = activeLevel !== 1
+        || tutorialActive
+        || difficultyIndex >= levelOneDifficultyStages.length - 1
+        || warningSeconds > 5
+        || warningSeconds <= 0;
+      levelOneDifficulty.classList.toggle("is-warning", !difficultyWarning.hidden);
+      if (!difficultyWarning.hidden) {
+        difficultyWarning.textContent = `Next challenge in ${Math.ceil(warningSeconds)}s`;
+      }
       const statusText = scene.aligned
         ? activeLevel === 2
           ? `Sunlight ON · ${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} Collector Illuminated!`
@@ -1572,6 +1639,7 @@ if (
       const delta = previousFrame === 0 ? 0 : Math.min((timestamp - previousFrame) / 1000, 0.05);
       previousFrame = timestamp;
       elapsed += delta;
+      if (activeLevel === 1 && !tutorialActive) levelOnePlayTime += delta;
       const easing = shouldReduceMotion() ? 1 : 1 - Math.exp(-14 * delta);
       mirrorOffset += (targetMirrorOffset - mirrorOffset) * easing;
       if (!tutorialActive) remainingTime = Math.max(0, remainingTime - delta);
@@ -1583,7 +1651,8 @@ if (
           collectorSuccessAt = elapsed;
           collectorSuccessIndex = alignedIndex;
           if (!tutorialActive && !gameOver && !victoryShown) {
-            score += 10;
+            const alignmentBonus = activeLevel === 1 ? 5 : 0;
+            score += 10 + alignmentBonus;
             alignmentCount += 1;
             scoreValue.classList.remove("score-updated");
             void scoreValue.offsetWidth;
@@ -1591,7 +1660,9 @@ if (
             const collectorName = activeLevel === 2
               ? `${alignedIndex === 0 ? "Upper" : "Lower"} collector`
               : "Collector";
-            collectorNotification.textContent = `${collectorName} illuminated! +10 points`;
+            collectorNotification.textContent = alignmentBonus
+              ? `${collectorName} illuminated! +15 points, including +5 bonus`
+              : `${collectorName} illuminated! +10 points`;
             collectorNotification.hidden = false;
             collectorNotification.classList.remove("is-visible");
             void collectorNotification.offsetWidth;
@@ -1723,6 +1794,7 @@ if (
       collectorNotification.classList.remove("is-visible");
       scoreValue.classList.remove("score-updated");
       elapsed = 0;
+      levelOnePlayTime = 0;
       previousFrame = 0;
       paused = false;
       gameOver = false;
