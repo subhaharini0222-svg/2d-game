@@ -1118,6 +1118,15 @@ h1 span {
   display: none;
 }
 
+.active-game-screen.is-paused .collector-motion-arrow,
+.active-game-screen.is-paused .collector-direction-warning,
+.active-game-screen.is-paused .pressure-state,
+.active-game-screen.is-paused .hud-timer-warning,
+.active-game-screen.is-paused .score-updated,
+.active-game-screen.is-paused .collector-notification {
+  animation-play-state: paused;
+}
+
 .pause-card {
   display: grid;
   justify-items: center;

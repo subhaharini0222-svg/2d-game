@@ -1526,6 +1526,7 @@ if (
       if (gameOver || victoryShown) return;
       gameOver = true;
       paused = false;
+      activeGameScreen.classList.remove("is-paused");
       stopAnimation();
       levelCompleteScreen.hidden = true;
       levelTwoCompleteScreen.hidden = true;
@@ -1659,12 +1660,14 @@ if (
       pauseButton.setAttribute("aria-pressed", String(paused));
       rotateLeftButton.disabled = paused;
       rotateRightButton.disabled = paused;
+      activeGameScreen.classList.toggle("is-paused", paused);
       draggingMirror = false;
       canvas.classList.remove("mirror-dragging");
       if (paused) {
         stopAnimation();
         const scene = paint();
         if (scene) updateHud(scene);
+        resumeButton.focus();
       } else {
         startAnimation();
       }
@@ -1701,6 +1704,7 @@ if (
       previousFrame = 0;
       paused = false;
       gameOver = false;
+      activeGameScreen.classList.remove("is-paused");
       victoryShown = false;
       finalVictoryShown = false;
       gameOverReason = "pressure";
@@ -1745,6 +1749,7 @@ if (
     const showMainMenu = () => {
       stopAnimation();
       paused = false;
+      activeGameScreen.classList.remove("is-paused");
       pauseOverlay.hidden = true;
       gameScreen.hidden = true;
       levelCompleteScreen.hidden = true;
@@ -1953,7 +1958,26 @@ if (
     canvas.addEventListener("pointercancel", endMirrorDrag);
 
     document.addEventListener("keydown", (event) => {
-      if (gameScreen.hidden || paused) return;
+      if (gameScreen.hidden) return;
+      if (paused) {
+        if (event.key === "Escape") {
+          setPaused(false);
+          pauseButton.focus();
+          return;
+        }
+        if (event.key === "Tab") {
+          const pauseActions = [resumeButton, restartLevelButton, pauseMainMenuButton];
+          const focusedIndex = pauseActions.indexOf(document.activeElement);
+          if (event.shiftKey && focusedIndex === 0) {
+            event.preventDefault();
+            pauseActions[pauseActions.length - 1].focus();
+          } else if (!event.shiftKey && focusedIndex === pauseActions.length - 1) {
+            event.preventDefault();
+            pauseActions[0].focus();
+          }
+        }
+        return;
+      }
       const target = event.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
 
