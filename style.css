@@ -618,7 +618,7 @@ h1 span {
   transform-origin: left center;
   background: linear-gradient(90deg, #75814b, #b8bd6a 75%, #e0d98a);
   box-shadow: 0 0 8px rgb(238 192 91 / 55%);
-  transition: transform 100ms linear, background 220ms ease;
+  transition: transform 160ms ease-out, background 220ms ease;
 }
 
 .pressure-widget[data-status="warning"] .pressure-track span {

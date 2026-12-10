@@ -1134,6 +1134,7 @@ if (
       const state = pressure >= 80 ? "critical" : pressure >= 55 ? "warning" : "safe";
       pressureFill.style.transform = `scaleX(${pressure / 100})`;
       pressureMeter.setAttribute("aria-valuenow", String(percentage));
+      pressureMeter.setAttribute("aria-valuetext", `${percentage}%, ${state}`);
       pressureValue.textContent = `${percentage}%`;
       pressureWidget.dataset.status = state;
       pressureState.textContent = state[0].toUpperCase() + state.slice(1);
