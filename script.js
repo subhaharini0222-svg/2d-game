@@ -72,6 +72,7 @@ const levelNumber = document.querySelector("#level-number");
 const levelObjectiveLabel = document.querySelector("#level-objective-label");
 const levelObjectiveTitle = document.querySelector("#level-objective-title");
 const collectorMotionLabel = document.querySelector("#collector-motion-label");
+const collectorMotionArrow = document.querySelector(".collector-motion-arrow");
 const levelTwoProgressContainer = document.querySelector("#level-two-progress-container");
 const levelTwoProgress = document.querySelector("#level-two-progress");
 const levelTwoProgressFill = document.querySelector("#level-two-progress-fill");
@@ -165,6 +166,7 @@ if (
   levelObjectiveLabel instanceof HTMLElement &&
   levelObjectiveTitle instanceof HTMLElement &&
   collectorMotionLabel instanceof HTMLElement &&
+  collectorMotionArrow instanceof HTMLElement &&
   levelTwoProgressContainer instanceof HTMLElement &&
   levelTwoProgress instanceof HTMLElement &&
   levelTwoProgressFill instanceof HTMLElement &&
@@ -585,6 +587,18 @@ if (
       const sun = { x: width * 0.25, y: height * 0.15 };
       const mirror = { x: width * 0.47, y: height * 0.59 };
       const speed = getDifficultyProfile().collectorSpeedMultiplier * (tutorialActive ? 0.4 : 1);
+      const collectorRadius = Math.max(16, Math.min(width * 0.06, height * 0.13));
+      const collectorMargin = Math.min(width / 2, collectorRadius * 1.8);
+      const collectorCenterX = Math.max(
+        collectorMargin,
+        Math.min(width * 0.76, width - collectorMargin),
+      );
+      const collectorMovementLimit = Math.max(
+        0,
+        Math.min(collectorCenterX - collectorMargin, width - collectorMargin - collectorCenterX),
+      );
+      const upperMovementRange = Math.min(width * 0.112, collectorMovementLimit / 1.12);
+      const horizontalMovementRange = Math.min(width * 0.12, collectorMovementLimit);
       const upperPhase = elapsed * 0.98 * speed;
       const lowerPhase = elapsed * 1.27 * speed + 1.4;
       const upperMovement = Math.sin(upperPhase) + 0.12 * Math.sin(upperPhase * 0.5 + 0.4);
@@ -594,18 +608,18 @@ if (
       const collectors = activeLevel === 2
         ? [
           {
-            x: width * (0.76 + upperMovement * 0.112),
+            x: collectorCenterX + upperMovement * upperMovementRange,
             y: height * 0.37,
             lane: "upper",
           },
           {
-            x: width * (0.76 + lowerMovement * 0.12),
+            x: collectorCenterX + lowerMovement * horizontalMovementRange,
             y: height * 0.66,
             lane: "lower",
           },
         ]
         : [{
-          x: width * (0.76 + Math.sin(elapsed * 0.55 * speed) * 0.12),
+          x: collectorCenterX + Math.sin(elapsed * 0.55 * speed) * horizontalMovementRange,
           y: height * 0.53,
           lane: "single",
         }];
@@ -624,7 +638,6 @@ if (
       const reflectedAngle = 2 * mirrorAngle - incomingAngle;
       const directionX = Math.cos(reflectedAngle);
       const directionY = Math.sin(reflectedAngle);
-      const collectorRadius = Math.max(16, Math.min(width * 0.06, height * 0.13));
       const spills = getInkSpills(width, height);
       let blockingSpill = null;
       let blockingDistance = 1;
@@ -1179,6 +1192,7 @@ if (
       pressureWidget.dataset.status = state;
       pressureState.textContent = state[0].toUpperCase() + state.slice(1);
       pressureWarning.hidden = state !== "critical";
+      collectorMotionArrow.textContent = scene.collectorDirections[0] ? "→" : "←";
       highScore = Math.max(highScore, score);
       scoreValue.textContent = String(score);
       highScoreValue.textContent = String(highScore);
