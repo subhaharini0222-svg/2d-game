@@ -4,22 +4,1055 @@ const canvas = document.querySelector("#game-canvas");
 const studio = document.querySelector(".studio");
 const startScreen = document.querySelector("#start-screen");
 const gameScreen = document.querySelector("#game-screen");
+const startButton = document.querySelector("#start-game");
+const levelTwoMenuButton = document.querySelector("#level-two-menu-button");
+const backButton = document.querySelector("#back-to-menu");
+const instructionsButton = document.querySelector("#how-to-play");
+const settingsButton = document.querySelector("#open-settings");
 const instructionsDialog = document.querySelector("#instructions-dialog");
 const settingsDialog = document.querySelector("#settings-dialog");
+const pauseButton = document.querySelector("#pause-game");
+const pauseOverlay = document.querySelector("#pause-overlay");
+const resumeButton = document.querySelector("#resume-game");
+const restartLevelButton = document.querySelector("#restart-level");
+const pauseMainMenuButton = document.querySelector("#pause-main-menu");
+const rotateLeftButton = document.querySelector("#rotate-left");
+const rotateRightButton = document.querySelector("#rotate-right");
+const pressureMeter = document.querySelector("#pressure-meter");
+const pressureFill = document.querySelector("#pressure-fill");
+const pressureValue = document.querySelector("#pressure-value");
+const scoreValue = document.querySelector("#score-value");
+const highScoreValue = document.querySelector("#high-score-value");
+const alignmentCountValue = document.querySelector("#alignment-count");
+const remainingTimeValue = document.querySelector("#remaining-time");
+const mirrorAngleLabel = document.querySelector("#mirror-angle");
+const mirrorDirection = document.querySelector("#mirror-direction");
+const sunlightStatus = document.querySelector("#sunlight-status");
+const sunlightStatusText = document.querySelector("#sunlight-status-text");
+const pressureWidget = document.querySelector(".pressure-widget");
+const pressureState = document.querySelector("#pressure-state");
+const pressureWarning = document.querySelector("#pressure-warning");
+const inkWarning = document.querySelector("#ink-warning");
+const activeGameScreen = document.querySelector("#active-game-screen");
+const gameOverScreen = document.querySelector("#game-over-screen");
+const restartButton = document.querySelector("#restart-game");
+const gameOverMenuButton = document.querySelector("#game-over-menu");
+const finalScore = document.querySelector("#final-score");
+const gameOverMessage = document.querySelector("#game-over-message");
+const tutorialPanel = document.querySelector("#tutorial-panel");
+const tutorialStepLabel = document.querySelector("#tutorial-step-label");
+const tutorialProgressLabel = document.querySelector("#tutorial-progress-label");
+const tutorialProgress = document.querySelector("#tutorial-progress");
+const tutorialProgressFill = document.querySelector("#tutorial-progress-fill");
+const tutorialTitle = document.querySelector("#tutorial-title");
+const tutorialInstruction = document.querySelector("#tutorial-instruction");
+const tutorialNextButton = document.querySelector("#tutorial-next");
+const musicToggleButton = document.querySelector("#music-toggle");
+const settingsMusicToggle = document.querySelector("#settings-music-toggle");
+const volumeControl = document.querySelector("#volume-control");
+const muteButton = document.querySelector("#mute-audio");
+const effectsToggleButton = document.querySelector("#settings-effects-toggle");
+const difficultySelect = document.querySelector("#difficulty-select");
+const resetSettingsButton = document.querySelector("#reset-settings");
+const settingsBackMenuButton = document.querySelector("#settings-back-menu");
+const levelCompleteScreen = document.querySelector("#level-complete-screen");
+const levelTwoCompleteScreen = document.querySelector("#level-two-complete-screen");
+const finalVictoryScreen = document.querySelector("#final-victory-screen");
+const completedScore = document.querySelector("#completed-score");
+const completedAlignments = document.querySelector("#completed-alignments");
+const completedTime = document.querySelector("#completed-time");
+const starRating = document.querySelector("#star-rating");
+const starRatingLabel = document.querySelector("#star-rating-label");
+const levelTwoNote = document.querySelector("#level-two-note");
+const continueLevelTwoButton = document.querySelector("#continue-level-two");
+const replayLevelOneButton = document.querySelector("#replay-level-one");
+const victoryMainMenuButton = document.querySelector("#victory-main-menu");
+const gameOverAlignments = document.querySelector("#game-over-alignments");
+const levelNumber = document.querySelector("#level-number");
+const levelObjectiveLabel = document.querySelector("#level-objective-label");
+const levelObjectiveTitle = document.querySelector("#level-objective-title");
+const collectorMotionLabel = document.querySelector("#collector-motion-label");
+const levelTwoProgressContainer = document.querySelector("#level-two-progress-container");
+const levelTwoProgress = document.querySelector("#level-two-progress");
+const levelTwoProgressFill = document.querySelector("#level-two-progress-fill");
+const levelTwoProgressLabel = document.querySelector("#level-two-progress-label");
+const levelTwoLaneStatus = document.querySelector("#level-two-lane-status");
+const levelTwoUpperStatus = document.querySelector("#level-two-upper-status");
+const levelTwoLowerStatus = document.querySelector("#level-two-lower-status");
+const collectorDirectionWarning = document.querySelector("#collector-direction-warning");
+const levelTwoCompletedScore = document.querySelector("#level-two-completed-score");
+const levelTwoCollectorsLit = document.querySelector("#level-two-collectors-lit");
+const levelTwoCompletedTime = document.querySelector("#level-two-completed-time");
+const levelTwoStarRating = document.querySelector("#level-two-star-rating");
+const levelTwoStarLabel = document.querySelector("#level-two-star-label");
+const continueFinalVictoryButton = document.querySelector("#continue-to-final-victory");
+const replayLevelTwoButton = document.querySelector("#replay-level-two");
+const levelTwoCompletionMenuButton = document.querySelector("#level-two-completion-menu");
+const combinedScoreValue = document.querySelector("#combined-score");
+const playAgainButton = document.querySelector("#play-again");
+const finalMainMenuButton = document.querySelector("#final-main-menu");
 
 if (
   canvas instanceof HTMLCanvasElement &&
   studio instanceof HTMLElement &&
   startScreen instanceof HTMLElement &&
   gameScreen instanceof HTMLElement &&
+  startButton instanceof HTMLButtonElement &&
+  levelTwoMenuButton instanceof HTMLButtonElement &&
+  backButton instanceof HTMLButtonElement &&
+  instructionsButton instanceof HTMLButtonElement &&
+  settingsButton instanceof HTMLButtonElement &&
   instructionsDialog instanceof HTMLDialogElement &&
-  settingsDialog instanceof HTMLDialogElement
+  settingsDialog instanceof HTMLDialogElement &&
+  pauseButton instanceof HTMLButtonElement &&
+  pauseOverlay instanceof HTMLElement &&
+  resumeButton instanceof HTMLButtonElement &&
+  restartLevelButton instanceof HTMLButtonElement &&
+  pauseMainMenuButton instanceof HTMLButtonElement &&
+  rotateLeftButton instanceof HTMLButtonElement &&
+  rotateRightButton instanceof HTMLButtonElement &&
+  pressureMeter instanceof HTMLElement &&
+  pressureFill instanceof HTMLElement &&
+  pressureValue instanceof HTMLElement &&
+  scoreValue instanceof HTMLElement &&
+  highScoreValue instanceof HTMLElement &&
+  alignmentCountValue instanceof HTMLElement &&
+  remainingTimeValue instanceof HTMLElement &&
+  mirrorAngleLabel instanceof HTMLElement &&
+  mirrorDirection instanceof HTMLElement &&
+  sunlightStatus instanceof HTMLElement &&
+  sunlightStatusText instanceof HTMLElement &&
+  pressureWidget instanceof HTMLElement &&
+  pressureState instanceof HTMLElement &&
+  pressureWarning instanceof HTMLElement &&
+  inkWarning instanceof HTMLElement &&
+  activeGameScreen instanceof HTMLElement &&
+  gameOverScreen instanceof HTMLElement &&
+  restartButton instanceof HTMLButtonElement &&
+  gameOverMenuButton instanceof HTMLButtonElement &&
+  finalScore instanceof HTMLElement &&
+  gameOverMessage instanceof HTMLElement &&
+  tutorialPanel instanceof HTMLElement &&
+  tutorialStepLabel instanceof HTMLElement &&
+  tutorialProgressLabel instanceof HTMLElement &&
+  tutorialProgress instanceof HTMLElement &&
+  tutorialProgressFill instanceof HTMLElement &&
+  tutorialTitle instanceof HTMLElement &&
+  tutorialInstruction instanceof HTMLElement &&
+  tutorialNextButton instanceof HTMLButtonElement &&
+  musicToggleButton instanceof HTMLButtonElement &&
+  settingsMusicToggle instanceof HTMLButtonElement &&
+  volumeControl instanceof HTMLInputElement &&
+  muteButton instanceof HTMLButtonElement &&
+  effectsToggleButton instanceof HTMLButtonElement &&
+  difficultySelect instanceof HTMLSelectElement &&
+  resetSettingsButton instanceof HTMLButtonElement &&
+  settingsBackMenuButton instanceof HTMLButtonElement &&
+  levelCompleteScreen instanceof HTMLElement &&
+  levelTwoCompleteScreen instanceof HTMLElement &&
+  finalVictoryScreen instanceof HTMLElement &&
+  completedScore instanceof HTMLElement &&
+  completedAlignments instanceof HTMLElement &&
+  completedTime instanceof HTMLElement &&
+  starRating instanceof HTMLElement &&
+  starRatingLabel instanceof HTMLElement &&
+  levelTwoNote instanceof HTMLElement &&
+  continueLevelTwoButton instanceof HTMLButtonElement &&
+  replayLevelOneButton instanceof HTMLButtonElement &&
+  victoryMainMenuButton instanceof HTMLButtonElement &&
+  gameOverAlignments instanceof HTMLElement &&
+  levelNumber instanceof HTMLElement &&
+  levelObjectiveLabel instanceof HTMLElement &&
+  levelObjectiveTitle instanceof HTMLElement &&
+  collectorMotionLabel instanceof HTMLElement &&
+  levelTwoProgressContainer instanceof HTMLElement &&
+  levelTwoProgress instanceof HTMLElement &&
+  levelTwoProgressFill instanceof HTMLElement &&
+  levelTwoProgressLabel instanceof HTMLElement &&
+  levelTwoLaneStatus instanceof HTMLElement &&
+  levelTwoUpperStatus instanceof HTMLElement &&
+  levelTwoLowerStatus instanceof HTMLElement &&
+  collectorDirectionWarning instanceof HTMLElement &&
+  levelTwoCompletedScore instanceof HTMLElement &&
+  levelTwoCollectorsLit instanceof HTMLElement &&
+  levelTwoCompletedTime instanceof HTMLElement &&
+  levelTwoStarRating instanceof HTMLElement &&
+  levelTwoStarLabel instanceof HTMLElement &&
+  continueFinalVictoryButton instanceof HTMLButtonElement &&
+  replayLevelTwoButton instanceof HTMLButtonElement &&
+  levelTwoCompletionMenuButton instanceof HTMLButtonElement &&
+  combinedScoreValue instanceof HTMLElement &&
+  playAgainButton instanceof HTMLButtonElement &&
+  finalMainMenuButton instanceof HTMLButtonElement
 ) {
   const context = canvas.getContext("2d");
+  const reducedMotion = document.querySelector("#reduced-motion");
+  const highContrast = document.querySelector("#high-contrast");
+  const difficultyIndicator = document.querySelector("#level-two-difficulty strong");
+  const closeButtons = document.querySelectorAll(".dialog-close");
+  const gameTitle = document.querySelector("#game-screen-title");
 
   if (context) {
-    const render = () => {
+    const maxMirrorOffset = 0.55;
+    const mirrorStep = 0.025;
+    let mirrorOffset = 0;
+    let targetMirrorOffset = 0;
+    let pressure = 20;
+    let score = 0;
+    let highScore = 0;
+    let alignmentCount = 0;
+    let remainingTime = 120;
+    let activeLevel = 1;
+    let levelTwoUnlocked = false;
+    let levelOneTutorialCompleted = false;
+    let levelTwoProgressByLane = [0, 0];
+    let levelOneFinalScore = 0;
+    let levelTwoFinalScore = 0;
+    let lastCollectorDirections = [null, null];
+    let directionWarningUntil = 0;
+    let directionWarningLanes = [];
+    let collectorIlluminated = false;
+    let illuminatedCollectorIndex = -1;
+    let elapsed = 0;
+    let previousFrame = 0;
+    let animationFrame = null;
+    let paused = false;
+    let gameOver = false;
+    let draggingMirror = false;
+    let tutorialActive = false;
+    let tutorialCompletePending = false;
+    let tutorialStep = 0;
+    let tutorialHasRotated = false;
+    let tutorialSawInkBlock = false;
+    let tutorialSawInkClear = false;
+    let tutorialSawAlignment = false;
+    let tutorialPressureTimer = 0;
+    let tutorialHazardStart = 0;
+    let levelOneCompletedThisSession = false;
+    let victoryShown = false;
+    let finalVictoryShown = false;
+    let gameOverReason = "pressure";
+    let lastPressureStatus = "safe";
+    let musicEnabled = true;
+    let effectsEnabled = true;
+    let audioMuted = false;
+    let volume = Number(volumeControl.value) / 100;
+    let difficulty = difficultySelect.value;
+    let audioContext = null;
+    let masterGain = null;
+    let musicGain = null;
+    let effectsGain = null;
+    let musicTimer = null;
+    let musicNoteIndex = 0;
+    let lastEffectAt = 0;
+    let lastMirrorEffectAt = 0;
+    const settingsStorageKey = "ink-stroke-heliostat-settings";
+    const settingsDefaults = {
+      musicEnabled: true,
+      effectsEnabled: true,
+      audioMuted: false,
+      volume: 35,
+      difficulty: "standard",
+      reducedMotion: false,
+      highContrast: false,
+    };
+
+    const loadSavedSettings = () => {
+      let serialized;
+      try {
+        serialized = window.localStorage.getItem(settingsStorageKey);
+      } catch (error) {
+        console.error("Unable to read saved game settings.", error);
+        return null;
+      }
+
+      if (serialized === null) return null;
+
+      let saved;
+      try {
+        saved = JSON.parse(serialized);
+      } catch (error) {
+        console.error("Saved game settings could not be parsed.", error);
+        return null;
+      }
+
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+        console.error("Saved game settings have an invalid format.");
+        return null;
+      }
+
+      const settings = { ...settingsDefaults };
+      ["musicEnabled", "effectsEnabled", "audioMuted", "reducedMotion", "highContrast"].forEach((key) => {
+        if (typeof saved[key] === "boolean") settings[key] = saved[key];
+        else if (key in saved) console.warn(`Ignoring invalid saved setting: ${key}.`);
+      });
+      if (Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 100) {
+        settings.volume = saved.volume;
+      } else if ("volume" in saved) {
+        console.warn("Ignoring invalid saved setting: volume.");
+      }
+      if (["gentle", "standard", "challenging"].includes(saved.difficulty)) {
+        settings.difficulty = saved.difficulty;
+      } else if ("difficulty" in saved) {
+        console.warn("Ignoring invalid saved setting: difficulty.");
+      }
+      return settings;
+    };
+
+    const loadedSettings = loadSavedSettings();
+    if (loadedSettings) {
+      musicEnabled = loadedSettings.musicEnabled;
+      effectsEnabled = loadedSettings.effectsEnabled;
+      audioMuted = loadedSettings.audioMuted;
+      volume = loadedSettings.volume / 100;
+      difficulty = loadedSettings.difficulty;
+      volumeControl.value = String(loadedSettings.volume);
+      difficultySelect.value = difficulty;
+      if (reducedMotion instanceof HTMLInputElement) {
+        reducedMotion.checked = loadedSettings.reducedMotion;
+        studio.classList.toggle("reduce-motion", loadedSettings.reducedMotion);
+      }
+      if (highContrast instanceof HTMLInputElement) {
+        highContrast.checked = loadedSettings.highContrast;
+        studio.classList.toggle("high-contrast", loadedSettings.highContrast);
+      }
+    }
+
+    const levelOneAlignmentGoal = 5;
+    const levelTwoAlignmentGoalPerLane = 1;
+    const levelTwoAlignmentGoal = levelTwoAlignmentGoalPerLane * 2;
+    const difficultyProfiles = {
+      gentle: {
+        levelOneTime: 150,
+        levelTwoTime: 95,
+        pressureMultiplier: 0.72,
+        collectorSpeedMultiplier: 0.86,
+        inkPeriodMultiplier: 1.25,
+      },
+      standard: {
+        levelOneTime: 120,
+        levelTwoTime: 75,
+        pressureMultiplier: 1,
+        collectorSpeedMultiplier: 1,
+        inkPeriodMultiplier: 1,
+      },
+      challenging: {
+        levelOneTime: 110,
+        levelTwoTime: 70,
+        pressureMultiplier: 1.2,
+        collectorSpeedMultiplier: 1.12,
+        inkPeriodMultiplier: 0.84,
+      },
+    };
+    const getDifficultyProfile = () => difficultyProfiles[difficulty];
+
+    const unlockAudio = () => {
+      if (!audioContext) {
+        if (!window.AudioContext) return false;
+        audioContext = new window.AudioContext();
+        masterGain = audioContext.createGain();
+        musicGain = audioContext.createGain();
+        effectsGain = audioContext.createGain();
+        musicGain.gain.value = 0;
+        effectsGain.gain.value = 0.65;
+        masterGain.gain.value = audioMuted ? 0 : volume;
+        musicGain.connect(masterGain);
+        effectsGain.connect(masterGain);
+        masterGain.connect(audioContext.destination);
+      }
+
+      if (audioContext.state === "suspended") {
+        const resumePromise = audioContext.resume();
+        if (resumePromise && typeof resumePromise.catch === "function") {
+          resumePromise.catch((error) => console.error("Unable to resume game audio.", error));
+        }
+      }
+      return true;
+    };
+
+    const syncAudioButtons = () => {
+      musicToggleButton.textContent = musicEnabled ? "Music: On" : "Music: Off";
+      settingsMusicToggle.textContent = musicEnabled ? "Music: On" : "Music: Off";
+      effectsToggleButton.textContent = effectsEnabled ? "Effects: On" : "Effects: Off";
+      musicToggleButton.setAttribute("aria-pressed", String(musicEnabled));
+      settingsMusicToggle.setAttribute("aria-pressed", String(musicEnabled));
+      effectsToggleButton.setAttribute("aria-pressed", String(effectsEnabled));
+      muteButton.textContent = audioMuted ? "Unmute" : "Mute";
+      muteButton.setAttribute("aria-pressed", String(audioMuted));
+    };
+
+    const scheduleMusicNote = () => {
+      if (!audioContext || !musicGain || audioMuted || !musicEnabled || gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending) return;
+      const melody = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
+      const now = audioContext.currentTime + 0.025;
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      const noteLength = 1.25;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(melody[musicNoteIndex % melody.length], now);
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.exponentialRampToValueAtTime(0.32, now + 0.18);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + noteLength);
+      oscillator.connect(envelope);
+      envelope.connect(musicGain);
+      oscillator.start(now);
+      oscillator.stop(now + noteLength + 0.03);
+      musicNoteIndex += 1;
+      musicTimer = window.setTimeout(() => {
+        musicTimer = null;
+        scheduleMusicNote();
+      }, 1700);
+    };
+
+    const updateMusicPlayback = () => {
+      if (!musicGain || !audioContext) return;
+      const shouldPlay = musicEnabled
+        && !audioMuted
+        && !gameScreen.hidden
+        && !paused
+        && !gameOver
+        && !victoryShown
+        && !tutorialCompletePending;
+      musicGain.gain.setTargetAtTime(shouldPlay ? 0.12 : 0, audioContext.currentTime, 0.12);
+      if (shouldPlay && musicTimer === null) scheduleMusicNote();
+      if (!shouldPlay && musicTimer !== null) {
+        window.clearTimeout(musicTimer);
+        musicTimer = null;
+      }
+    };
+
+    const updateMasterVolume = () => {
+      if (masterGain && audioContext) {
+        masterGain.gain.setTargetAtTime(
+          audioMuted ? 0 : volume,
+          audioContext.currentTime,
+          0.035,
+        );
+      }
+    };
+
+    const persistSettings = () => {
+      const settings = {
+        musicEnabled,
+        effectsEnabled,
+        audioMuted,
+        volume: Math.round(volume * 100),
+        difficulty,
+        reducedMotion: reducedMotion instanceof HTMLInputElement && reducedMotion.checked,
+        highContrast: highContrast instanceof HTMLInputElement && highContrast.checked,
+      };
+      try {
+        window.localStorage.setItem(settingsStorageKey, JSON.stringify(settings));
+      } catch (error) {
+        console.error("Unable to save game settings.", error);
+      }
+    };
+
+    const playEffect = (effect) => {
+      if (!audioContext || !effectsGain || !effectsEnabled || audioMuted || volume === 0) return;
+      const now = audioContext.currentTime;
+      if (effect === "mirror" && now - lastMirrorEffectAt < 0.075) return;
+      if (now - lastEffectAt < 0.09 && effect !== "mirror") return;
+      if (effect === "mirror") lastMirrorEffectAt = now;
+      lastEffectAt = now;
+
+      const patterns = {
+        mirror: [{ frequency: 510, delay: 0, duration: 0.055, level: 0.15 }],
+        collector: [
+          { frequency: 660, delay: 0, duration: 0.16, level: 0.22 },
+          { frequency: 880, delay: 0.07, duration: 0.17, level: 0.16 },
+        ],
+        critical: [
+          { frequency: 220, delay: 0, duration: 0.13, level: 0.22 },
+          { frequency: 165, delay: 0.16, duration: 0.15, level: 0.2 },
+        ],
+        complete: [
+          { frequency: 523.25, delay: 0, duration: 0.22, level: 0.2 },
+          { frequency: 659.25, delay: 0.11, duration: 0.22, level: 0.2 },
+          { frequency: 783.99, delay: 0.22, duration: 0.22, level: 0.2 },
+          { frequency: 1046.5, delay: 0.33, duration: 0.34, level: 0.22 },
+        ],
+        gameOver: [
+          { frequency: 392, delay: 0, duration: 0.2, level: 0.2 },
+          { frequency: 311.13, delay: 0.15, duration: 0.22, level: 0.2 },
+          { frequency: 233.08, delay: 0.3, duration: 0.3, level: 0.22 },
+        ],
+      };
+
+      (patterns[effect] || []).forEach((note) => {
+        const startAt = now + note.delay;
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        oscillator.type = effect === "mirror" ? "triangle" : "sine";
+        oscillator.frequency.setValueAtTime(note.frequency, startAt);
+        envelope.gain.setValueAtTime(0.0001, startAt);
+        envelope.gain.exponentialRampToValueAtTime(note.level, startAt + 0.012);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + note.duration);
+        oscillator.connect(envelope);
+        envelope.connect(effectsGain);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + note.duration + 0.025);
+      });
+    };
+
+    const spillSchedules = [
+      { x: 0.63, y: 0.565, radiusX: 0.05, radiusY: 0.042, startAt: 5, period: 26 },
+      { x: 0.7, y: 0.54, radiusX: 0.052, radiusY: 0.04, startAt: 13, period: 26 },
+      { x: 0.57, y: 0.57, radiusX: 0.045, radiusY: 0.04, startAt: 21, period: 26 },
+    ];
+    const levelTwoSpillSchedules = [
+      { x: 0.59, y: 0.41, radiusX: 0.046, radiusY: 0.038, startAt: 2, period: 17 },
+      { x: 0.69, y: 0.62, radiusX: 0.05, radiusY: 0.042, startAt: 7, period: 17 },
+      { x: 0.77, y: 0.49, radiusX: 0.044, radiusY: 0.036, startAt: 12, period: 17 },
+    ];
+    const spillFade = 0.6;
+    const spillDuration = 3.2;
+
+    const getSpillOpacity = (phase, fade = spillFade, duration = spillDuration) => {
+      let opacity = 0;
+      if (phase < fade) opacity = phase / fade;
+      else if (phase < fade + duration) opacity = 1;
+      else if (phase < fade * 2 + duration) {
+        opacity = 1 - (phase - fade - duration) / fade;
+      }
+      return opacity;
+    };
+
+    const makeSpill = (width, height, schedule, opacity, seed) => ({
+      x: width * schedule.x,
+      y: height * schedule.y,
+      radiusX: width * schedule.radiusX,
+      radiusY: height * schedule.radiusY,
+      opacity,
+      seed,
+    });
+
+    const getInkSpills = (width, height) => {
+      if (tutorialActive) {
+        if (tutorialStep !== 3 || elapsed < tutorialHazardStart) return [];
+        const phase = ((elapsed - tutorialHazardStart) % 8 + 8) % 8;
+        return [makeSpill(
+          width,
+          height,
+          { x: 0.65, y: 0.56, radiusX: 0.06, radiusY: 0.046 },
+          getSpillOpacity(phase, 0.7, 3.6),
+          0,
+        )];
+      }
+
+      const schedules = activeLevel === 2 ? levelTwoSpillSchedules : spillSchedules;
+      return schedules.map((schedule, index) => {
+        const periodMultiplier = getDifficultyProfile().inkPeriodMultiplier;
+        const period = schedule.period * periodMultiplier;
+        const startAt = schedule.startAt * periodMultiplier;
+        const phase = ((elapsed - startAt) % period + period) % period;
+        return makeSpill(
+          width,
+          height,
+          schedule,
+          getSpillOpacity(phase, activeLevel === 2 ? 0.45 : spillFade, activeLevel === 2 ? 3.8 : spillDuration),
+          index,
+        );
+      });
+    };
+
+    const segmentEllipseIntersection = (start, end, spill) => {
+      const startX = (start.x - spill.x) / spill.radiusX;
+      const startY = (start.y - spill.y) / spill.radiusY;
+      const deltaX = (end.x - start.x) / spill.radiusX;
+      const deltaY = (end.y - start.y) / spill.radiusY;
+      const a = deltaX * deltaX + deltaY * deltaY;
+      const b = 2 * (startX * deltaX + startY * deltaY);
+      const c = startX * startX + startY * startY - 1;
+      const discriminant = b * b - 4 * a * c;
+
+      if (discriminant < 0 || a === 0) return null;
+      const entry = (-b - Math.sqrt(discriminant)) / (2 * a);
+      const exit = (-b + Math.sqrt(discriminant)) / (2 * a);
+      if (entry >= 0 && entry <= 1) return entry;
+      if (exit >= 0 && exit <= 1) return exit;
+      return null;
+    };
+
+    const getScene = (width, height) => {
+      const sun = { x: width * 0.25, y: height * 0.15 };
+      const mirror = { x: width * 0.47, y: height * 0.59 };
+      const speed = getDifficultyProfile().collectorSpeedMultiplier;
+      const upperPhase = elapsed * 0.98 * speed;
+      const lowerPhase = elapsed * 1.27 * speed + 1.4;
+      const upperMovement = Math.sin(upperPhase) + 0.12 * Math.sin(upperPhase * 0.5 + 0.4);
+      const lowerMovement = 0.78 * Math.sin(lowerPhase) + 0.22 * Math.sin(lowerPhase * 0.58 + 0.8);
+      const upperDirection = 0.98 * (Math.cos(upperPhase) + 0.06 * Math.cos(upperPhase * 0.5 + 0.4)) >= 0;
+      const lowerDirection = 1.27 * (0.78 * Math.cos(lowerPhase) + 0.1276 * Math.cos(lowerPhase * 0.58 + 0.8)) >= 0;
+      const collectors = activeLevel === 2
+        ? [
+          {
+            x: width * (0.76 + upperMovement * 0.112),
+            y: height * 0.37,
+            lane: "upper",
+          },
+          {
+            x: width * (0.76 + lowerMovement * 0.12),
+            y: height * 0.66,
+            lane: "lower",
+          },
+        ]
+        : [{
+          x: width * (0.76 + Math.sin(elapsed * 0.55 * speed) * 0.12),
+          y: height * 0.53,
+          lane: "single",
+        }];
+      const collector = collectors[0];
+      const incomingAngle = Math.atan2(mirror.y - sun.y, mirror.x - sun.x);
+      const targetReference = {
+        x: width * 0.76,
+        y: height * (activeLevel === 2 ? 0.37 : 0.53),
+      };
+      const targetAngle = Math.atan2(
+        targetReference.y - mirror.y,
+        targetReference.x - mirror.x,
+      );
+      const baseMirrorAngle = (incomingAngle + targetAngle) / 2;
+      const mirrorAngle = baseMirrorAngle + mirrorOffset;
+      const reflectedAngle = 2 * mirrorAngle - incomingAngle;
+      const directionX = Math.cos(reflectedAngle);
+      const directionY = Math.sin(reflectedAngle);
+      const collectorRadius = Math.max(16, Math.min(width * 0.06, height * 0.13));
+      const spills = getInkSpills(width, height);
+      let blockingSpill = null;
+      let blockingDistance = 1;
+      const boundaryX = directionX >= 0 ? width * 1.03 : -width * 0.03;
+      const boundaryY = directionY >= 0 ? height * 1.03 : -height * 0.03;
+      const boundaryScale = Math.abs(directionX) > 0.001
+        ? (boundaryX - mirror.x) / directionX
+        : (boundaryY - mirror.y) / directionY;
+      const targetLineEnd = {
+        x: mirror.x + directionX * boundaryScale,
+        y: mirror.y + directionY * boundaryScale,
+      };
+
+      spills.forEach((spill) => {
+        if (spill.opacity < 0.65) return;
+        const distance = segmentEllipseIntersection(mirror, targetLineEnd, spill);
+        if (distance !== null && distance < blockingDistance) {
+          blockingSpill = spill;
+          blockingDistance = distance;
+        }
+      });
+
+      const beamBlocked = blockingSpill !== null;
+      const hitCollectorIndex = beamBlocked ? -1 : collectors.findIndex((target) => {
+        const deltaX = target.x - mirror.x;
+        const deltaY = target.y - mirror.y;
+        const distanceAlongRay = deltaX * directionX + deltaY * directionY;
+        const distanceFromRay = Math.abs(deltaX * directionY - deltaY * directionX);
+        return distanceAlongRay > 0
+          && distanceFromRay <= collectorRadius + height * 0.012;
+      });
+
+      return {
+        sun,
+        mirror,
+        collector,
+        collectors,
+        collectorMovingRight: Math.cos(elapsed * 0.55 * speed) >= 0,
+        collectorDirections: activeLevel === 2
+          ? [upperDirection, lowerDirection]
+          : [Math.cos(elapsed * 0.55 * speed) >= 0],
+        spills,
+        beamBlocked,
+        blockingSpill,
+        baseMirrorAngle,
+        mirrorAngle,
+        reflectedAngle,
+        alignedCollectorIndex: hitCollectorIndex,
+        aligned: hitCollectorIndex >= 0,
+        beamEnd: beamBlocked
+          ? {
+            x: mirror.x + (targetLineEnd.x - mirror.x) * blockingDistance,
+            y: mirror.y + (targetLineEnd.y - mirror.y) * blockingDistance,
+          }
+          : {
+            x: targetLineEnd.x,
+            y: targetLineEnd.y,
+          },
+      };
+    };
+
+    const strokeLine = (x1, y1, x2, y2, color, width, dash = []) => {
+      context.beginPath();
+      context.setLineDash(dash);
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.stroke();
+      context.setLineDash([]);
+    };
+
+    const drawBeam = (from, to, phase, aligned) => {
+      const color = aligned ? "#fff6b0" : "#ffd66f";
+      context.save();
+      context.lineCap = "round";
+      context.globalAlpha = aligned ? 0.95 : 0.68;
+      context.shadowColor = color;
+      context.shadowBlur = 17;
+      strokeLine(from.x, from.y, to.x, to.y, color, 8);
+      context.shadowBlur = 0;
+      context.globalAlpha = 0.9;
+      context.lineDashOffset = -phase * 32;
+      strokeLine(from.x, from.y, to.x, to.y, "#fff9dc", 2.5, [12, 14]);
+
+      const pulse = (phase * 0.32) % 1;
+      const pulseX = from.x + (to.x - from.x) * pulse;
+      const pulseY = from.y + (to.y - from.y) * pulse;
+      context.beginPath();
+      context.arc(pulseX, pulseY, 4.5, 0, Math.PI * 2);
+      context.fillStyle = "#fffde6";
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.fill();
+      context.restore();
+    };
+
+    const drawSun = (sun, radius, phase) => {
+      const glow = context.createRadialGradient(sun.x, sun.y, radius * 0.2, sun.x, sun.y, radius * 3.2);
+      glow.addColorStop(0, "rgba(255, 227, 139, 0.45)");
+      glow.addColorStop(1, "rgba(255, 227, 139, 0)");
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(sun.x, sun.y, radius * 3.2, 0, Math.PI * 2);
+      context.fill();
+
+      context.save();
+      context.translate(sun.x, sun.y);
+      context.rotate(phase * 0.08);
+      context.strokeStyle = "rgba(164, 104, 39, 0.62)";
+      context.lineWidth = 2;
+      for (let ray = 0; ray < 12; ray += 1) {
+        context.rotate(Math.PI / 6);
+        strokeLine(0, -radius * 1.35, 0, -radius * 1.72, "rgba(164, 104, 39, 0.62)", 2);
+      }
+      context.restore();
+
+      const disc = context.createRadialGradient(
+        sun.x - radius * 0.32,
+        sun.y - radius * 0.36,
+        radius * 0.08,
+        sun.x,
+        sun.y,
+        radius,
+      );
+      disc.addColorStop(0, "#fff4c6");
+      disc.addColorStop(0.65, "#eebd61");
+      disc.addColorStop(1, "#b87838");
+      context.beginPath();
+      context.arc(sun.x, sun.y, radius, 0, Math.PI * 2);
+      context.fillStyle = disc;
+      context.fill();
+      context.strokeStyle = "#80552f";
+      context.lineWidth = 2;
+      context.stroke();
+      context.beginPath();
+      context.arc(sun.x, sun.y, radius * 0.68, 0.18, Math.PI - 0.18);
+      context.strokeStyle = "rgba(113, 70, 37, 0.72)";
+      context.lineWidth = 1.5;
+      context.stroke();
+    };
+
+    const drawGear = (x, y, radius, rotation) => {
+      context.save();
+      context.translate(x, y);
+      context.rotate(rotation);
+      context.strokeStyle = "#745331";
+      context.fillStyle = "rgba(190, 151, 91, 0.58)";
+      context.lineWidth = Math.max(1.5, radius * 0.11);
+      context.beginPath();
+      for (let tooth = 0; tooth < 16; tooth += 1) {
+        const angle = tooth * Math.PI / 8;
+        const toothRadius = tooth % 2 === 0 ? radius : radius * 0.82;
+        const xPoint = Math.cos(angle) * toothRadius;
+        const yPoint = Math.sin(angle) * toothRadius;
+        if (tooth === 0) context.moveTo(xPoint, yPoint);
+        else context.lineTo(xPoint, yPoint);
+      }
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.beginPath();
+      context.arc(0, 0, radius * 0.34, 0, Math.PI * 2);
+      context.fillStyle = "#e8d5ae";
+      context.fill();
+      context.stroke();
+      context.restore();
+    };
+
+    const drawInkSpill = (spill, phase) => {
+      if (spill.opacity <= 0.01) return;
+      const scale = 0.92 + spill.opacity * 0.08 + Math.sin(phase * 2 + spill.seed) * 0.012;
+      const radiusX = spill.radiusX;
+      const radiusY = spill.radiusY;
+
+      context.save();
+      context.translate(spill.x, spill.y);
+      context.scale(scale, scale);
+      context.globalAlpha = spill.opacity;
+      context.fillStyle = "#191713";
+      context.strokeStyle = "#0e0d0b";
+      context.lineWidth = Math.max(1.5, radiusY * 0.07);
+      context.shadowColor = "rgba(12, 10, 8, 0.55)";
+      context.shadowBlur = 7;
+      context.beginPath();
+      context.moveTo(-radiusX * 0.82, -radiusY * 0.08);
+      context.bezierCurveTo(-radiusX * 1.05, -radiusY * 0.45, -radiusX * 0.5, -radiusY * 0.8, -radiusX * 0.18, -radiusY * 0.62);
+      context.bezierCurveTo(radiusX * 0.05, -radiusY * 1.02, radiusX * 0.55, -radiusY * 0.72, radiusX * 0.68, -radiusY * 0.45);
+      context.bezierCurveTo(radiusX * 1.08, -radiusY * 0.34, radiusX * 1.02, radiusY * 0.2, radiusX * 0.72, radiusY * 0.3);
+      context.bezierCurveTo(radiusX * 0.5, radiusY * 0.75, radiusX * 0.12, radiusY * 0.76, -radiusX * 0.12, radiusY * 0.55);
+      context.bezierCurveTo(-radiusX * 0.5, radiusY * 0.82, -radiusX * 1.05, radiusY * 0.45, -radiusX * 0.82, -radiusY * 0.08);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      for (const drop of [
+        { x: -0.83, y: 0.32, rx: 0.12, ry: 0.2 },
+        { x: 0.87, y: 0.44, rx: 0.09, ry: 0.16 },
+        { x: 0.16, y: 0.82, rx: 0.075, ry: 0.18 },
+      ]) {
+        context.beginPath();
+        context.ellipse(
+          radiusX * drop.x,
+          radiusY * drop.y,
+          radiusX * drop.rx,
+          radiusY * drop.ry,
+          drop.x * 0.2,
+          0,
+          Math.PI * 2,
+        );
+        context.fill();
+      }
+
+      context.shadowBlur = 0;
+      context.globalAlpha = spill.opacity * 0.22;
+      strokeLine(-radiusX * 0.45, -radiusY * 0.34, radiusX * 0.04, -radiusY * 0.48, "#9a907a", Math.max(1, radiusY * 0.035));
+      context.restore();
+    };
+
+    const drawScene = (width, height, phase, alignment, scene) => {
+      const paper = context.createLinearGradient(0, 0, 0, height);
+      paper.addColorStop(0, "#f7e9c8");
+      paper.addColorStop(0.62, "#ead4a6");
+      paper.addColorStop(1, "#d5b985");
+      context.fillStyle = paper;
+      context.fillRect(0, 0, width, height);
+
+      context.save();
+      context.globalAlpha = 0.13;
+      for (let y = 12; y < height; y += 24) {
+        strokeLine(0, y, width, y + Math.sin(y) * 1.5, "#765b39", 0.55);
+      }
+      context.restore();
+
+      const hills = context.createLinearGradient(0, height * 0.68, 0, height);
+      hills.addColorStop(0, "rgba(157, 125, 76, 0.08)");
+      hills.addColorStop(1, "rgba(122, 91, 52, 0.34)");
+      context.fillStyle = hills;
+      context.beginPath();
+      context.moveTo(0, height * 0.78);
+      context.quadraticCurveTo(width * 0.2, height * 0.71, width * 0.38, height * 0.8);
+      context.quadraticCurveTo(width * 0.7, height * 0.9, width, height * 0.75);
+      context.lineTo(width, height);
+      context.lineTo(0, height);
+      context.closePath();
+      context.fill();
+
+      context.strokeStyle = "rgba(93, 65, 38, 0.34)";
+      context.lineWidth = 2;
+      context.strokeRect(9, 9, width - 18, height - 18);
+
+      const sunRadius = Math.min(width * 0.038, height * 0.085);
+      drawSun(scene.sun, sunRadius, phase);
+
+      drawBeam(scene.sun, scene.mirror, phase, alignment);
+      drawBeam(scene.mirror, scene.beamEnd, phase + 0.7, alignment);
+      scene.spills.forEach((spill) => drawInkSpill(spill, phase));
+
+      const groundY = height * 0.84;
+      const machineX = width * 0.48;
+      const baseWidth = Math.min(width * 0.24, height * 0.44);
+
+      context.fillStyle = "rgba(74, 51, 31, 0.13)";
+      context.beginPath();
+      context.ellipse(machineX, groundY + height * 0.015, baseWidth * 0.72, height * 0.025, 0, 0, Math.PI * 2);
+      context.fill();
+
+      context.strokeStyle = "#684a2c";
+      context.lineWidth = Math.max(3, height * 0.018);
+      context.lineCap = "round";
+      strokeLine(machineX - baseWidth * 0.3, groundY, scene.mirror.x - width * 0.035, scene.mirror.y + height * 0.04, "#74502e", Math.max(4, height * 0.025));
+      strokeLine(machineX + baseWidth * 0.3, groundY, scene.mirror.x + width * 0.035, scene.mirror.y + height * 0.04, "#74502e", Math.max(4, height * 0.025));
+      strokeLine(machineX, groundY - height * 0.015, scene.mirror.x, scene.mirror.y + height * 0.035, "#543b27", Math.max(5, height * 0.03));
+
+      const baseGradient = context.createLinearGradient(machineX, groundY - height * 0.035, machineX, groundY + height * 0.02);
+      baseGradient.addColorStop(0, "#bd9558");
+      baseGradient.addColorStop(1, "#765333");
+      context.fillStyle = baseGradient;
+      context.strokeStyle = "#553b25";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(machineX - baseWidth * 0.5, groundY - height * 0.025);
+      context.lineTo(machineX - baseWidth * 0.38, groundY + height * 0.018);
+      context.lineTo(machineX + baseWidth * 0.38, groundY + height * 0.018);
+      context.lineTo(machineX + baseWidth * 0.5, groundY - height * 0.025);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      const gearRadius = Math.min(width * 0.038, height * 0.09);
+      drawGear(machineX - baseWidth * 0.31, groundY - height * 0.065, gearRadius, phase * 0.32);
+      drawGear(machineX + baseWidth * 0.31, groundY - height * 0.065, gearRadius * 0.78, -phase * 0.4);
+
+      context.beginPath();
+      context.arc(scene.mirror.x, scene.mirror.y, height * 0.052, 0, Math.PI * 2);
+      context.fillStyle = "#b58b50";
+      context.fill();
+      context.strokeStyle = "#60452b";
+      context.lineWidth = 2;
+      context.stroke();
+      context.beginPath();
+      context.arc(scene.mirror.x, scene.mirror.y, height * 0.035, 0, Math.PI * 2);
+      context.fillStyle = "#ecd7a8";
+      context.fill();
+      context.stroke();
+
+      const mirrorLength = Math.min(width * 0.16, height * 0.34);
+      const mirrorDx = Math.cos(scene.mirrorAngle) * mirrorLength / 2;
+      const mirrorDy = Math.sin(scene.mirrorAngle) * mirrorLength / 2;
+      strokeLine(
+        scene.mirror.x - mirrorDx,
+        scene.mirror.y - mirrorDy,
+        scene.mirror.x + mirrorDx,
+        scene.mirror.y + mirrorDy,
+        "#58422e",
+        Math.max(12, height * 0.038),
+      );
+      strokeLine(
+        scene.mirror.x - mirrorDx,
+        scene.mirror.y - mirrorDy,
+        scene.mirror.x + mirrorDx,
+        scene.mirror.y + mirrorDy,
+        alignment ? "#fff8d4" : "#c8e1df",
+        Math.max(5, height * 0.016),
+      );
+      strokeLine(
+        scene.mirror.x - mirrorDx * 0.78,
+        scene.mirror.y - mirrorDy * 0.78 - 2,
+        scene.mirror.x + mirrorDx * 0.78,
+        scene.mirror.y + mirrorDy * 0.78 - 2,
+        "rgba(255, 255, 255, 0.72)",
+        1.5,
+      );
+
+      const arrowLength = Math.max(15, height * 0.045);
+      const arrowAngle = scene.reflectedAngle;
+      const arrowStart = {
+        x: scene.mirror.x + Math.cos(arrowAngle) * height * 0.07,
+        y: scene.mirror.y + Math.sin(arrowAngle) * height * 0.07,
+      };
+      const arrowTip = {
+        x: arrowStart.x + Math.cos(arrowAngle) * arrowLength,
+        y: arrowStart.y + Math.sin(arrowAngle) * arrowLength,
+      };
+      strokeLine(arrowStart.x, arrowStart.y, arrowTip.x, arrowTip.y, "#58422e", 3);
+      for (const wingAngle of [-0.65, 0.65]) {
+        strokeLine(
+          arrowTip.x,
+          arrowTip.y,
+          arrowTip.x - Math.cos(arrowAngle + wingAngle) * arrowLength * 0.42,
+          arrowTip.y - Math.sin(arrowAngle + wingAngle) * arrowLength * 0.42,
+          "#58422e",
+          3,
+        );
+      }
+
+      const targetRadius = Math.max(14, Math.min(width * 0.06, height * 0.13));
+      if (scene.collectors.length > 1) {
+        context.save();
+        context.setLineDash([6, 8]);
+        context.strokeStyle = "rgba(100, 74, 43, 0.34)";
+        context.lineWidth = 1.5;
+        scene.collectors.forEach((target) => {
+          context.beginPath();
+          context.moveTo(width * 0.56, target.y);
+          context.lineTo(width * 0.96, target.y);
+          context.stroke();
+        });
+        context.restore();
+      }
+
+      scene.collectors.forEach((target, targetIndex) => {
+        const targetAligned = alignment && scene.alignedCollectorIndex === targetIndex;
+        context.save();
+        context.translate(target.x, target.y);
+        context.rotate(Math.sin(phase * 0.2 + targetIndex) * 0.02);
+        context.strokeStyle = targetAligned ? "#80642e" : "#735638";
+        context.lineWidth = 2;
+        for (let ring = 1; ring <= 3; ring += 1) {
+          context.beginPath();
+          context.arc(0, 0, targetRadius * ring / 3, 0, Math.PI * 2);
+          context.stroke();
+        }
+        context.beginPath();
+        context.moveTo(-targetRadius * 1.15, 0);
+        context.lineTo(targetRadius * 1.15, 0);
+        context.moveTo(0, -targetRadius * 1.15);
+        context.lineTo(0, targetRadius * 1.15);
+        context.stroke();
+        if (targetAligned) {
+          const glowPulse = 0.22 + Math.sin(phase * 4) * 0.08;
+          context.beginPath();
+          context.arc(0, 0, targetRadius * 1.45, 0, Math.PI * 2);
+          context.fillStyle = `rgba(255, 226, 130, ${glowPulse})`;
+          context.shadowColor = "#ffe69a";
+          context.shadowBlur = 24;
+          context.fill();
+          context.beginPath();
+          context.arc(0, 0, targetRadius * 0.42, 0, Math.PI * 2);
+          context.fillStyle = "rgba(255, 237, 153, 0.72)";
+          context.shadowColor = "#ffe69a";
+          context.shadowBlur = 15;
+          context.fill();
+        }
+        context.restore();
+
+        context.fillStyle = "#5f472e";
+        context.textAlign = "center";
+        context.textBaseline = "alphabetic";
+        context.font = `700 ${Math.max(9, height * 0.032)}px "Trebuchet MS", Arial, sans-serif`;
+        const label = scene.collectors.length > 1
+          ? `${target.lane.toUpperCase()} TARGET`
+          : "COLLECTOR";
+        context.fillText(label, target.x, target.y + targetRadius * 1.65);
+        if (targetAligned) {
+          context.fillStyle = "#755526";
+          context.font = `italic ${Math.max(10, height * 0.034)}px Georgia, "Times New Roman", serif`;
+          context.fillText("Collector Illuminated!", target.x, target.y - targetRadius * 1.45);
+        }
+      });
+
+      context.fillStyle = "#5f472e";
+      context.textAlign = "center";
+      context.textBaseline = "alphabetic";
+      context.font = `700 ${Math.max(9, height * 0.032)}px "Trebuchet MS", Arial, sans-serif`;
+      context.fillText("SUN MIRROR", scene.mirror.x, scene.mirror.y + height * 0.105);
+    };
+
+    const shouldReduceMotion = () => studio.classList.contains("reduce-motion")
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const paint = () => {
       const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+
       const pixelRatio = window.devicePixelRatio || 1;
       const pixelWidth = Math.round(bounds.width * pixelRatio);
       const pixelHeight = Math.round(bounds.height * pixelRatio);
@@ -30,73 +1063,682 @@ if (
       }
 
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      context.clearRect(0, 0, bounds.width, bounds.height);
-
-      const centerX = bounds.width / 2;
-      const centerY = bounds.height / 2;
-
-      context.fillStyle = "#f0dfb9";
-      context.fillRect(0, 0, bounds.width, bounds.height);
-
-      context.strokeStyle = "rgba(91, 62, 32, 0.12)";
-      context.lineWidth = 1;
-      context.beginPath();
-      context.ellipse(centerX, centerY, bounds.width * 0.35, bounds.height * 0.33, 0, 0, Math.PI * 2);
-      context.stroke();
-
-      context.fillStyle = "#392a1d";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.font = `600 ${Math.max(20, Math.min(34, bounds.width * 0.045))}px Georgia, "Times New Roman", serif`;
-      context.fillText("Welcome, adventurer!", centerX, centerY - 12);
-
-      context.fillStyle = "#735633";
-      context.font = `${Math.max(12, Math.min(17, bounds.width * 0.022))}px Georgia, "Times New Roman", serif`;
-      context.fillText("Your heliostat story starts here.", centerX, centerY + 27);
+      const scene = getScene(bounds.width, bounds.height);
+      drawScene(bounds.width, bounds.height, shouldReduceMotion() ? 0 : elapsed, scene.aligned, scene);
+      updateMirrorReadout(scene);
+      return scene;
     };
 
-    if ("ResizeObserver" in window) {
-      const resizeObserver = new ResizeObserver(render);
-      resizeObserver.observe(canvas);
-    } else {
-      window.addEventListener("resize", render);
-    }
+    const updateMirrorReadout = (scene) => {
+      const degrees = Math.round(scene.mirrorAngle * 180 / Math.PI);
+      mirrorAngleLabel.textContent = `${degrees >= 0 ? "+" : ""}${degrees}°`;
+      mirrorDirection.style.transform = `rotate(${scene.reflectedAngle * 180 / Math.PI}deg)`;
+    };
 
-    render();
+    const formatTime = (seconds) => {
+      const wholeSeconds = Math.max(0, Math.ceil(seconds));
+      const minutes = Math.floor(wholeSeconds / 60);
+      const remainder = wholeSeconds % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+    };
 
-    const startButton = document.querySelector("#start-game");
-    const backButton = document.querySelector("#back-to-menu");
-    const instructionsButton = document.querySelector("#how-to-play");
-    const settingsButton = document.querySelector("#open-settings");
-    const closeButtons = document.querySelectorAll(".dialog-close");
-    const reducedMotion = document.querySelector("#reduced-motion");
-    const highContrast = document.querySelector("#high-contrast");
+    const updateLevelTwoProgress = (scene = null) => {
+      const total = levelTwoProgressByLane.filter((value) => value > 0).length;
+      levelTwoProgressFill.style.transform = `scaleX(${total / levelTwoAlignmentGoal})`;
+      levelTwoProgress.setAttribute("aria-valuenow", String(total));
+      levelTwoProgressLabel.textContent = `${total} / ${levelTwoAlignmentGoal}`;
+      const updateTargetStatus = (element, lane, index) => {
+        const charged = levelTwoProgressByLane[index] > 0;
+        const illuminated = scene && scene.alignedCollectorIndex === index;
+        element.classList.toggle("active", Boolean(illuminated));
+        element.classList.toggle("complete", !illuminated && charged);
+        element.classList.toggle("pending", !illuminated && !charged);
+        element.textContent = `${lane} collector: ${illuminated ? "Illuminated now" : charged ? "Charged" : "Awaiting sunlight"}`;
+      };
+      updateTargetStatus(levelTwoUpperStatus, "Upper", 0);
+      updateTargetStatus(levelTwoLowerStatus, "Lower", 1);
+      levelTwoLaneStatus.textContent = total === levelTwoAlignmentGoal
+        ? "Dual-target objective complete!"
+        : "Illuminate each moving collector once.";
+    };
 
-    if (startButton instanceof HTMLButtonElement) {
-      startButton.addEventListener("click", () => {
-        startScreen.hidden = true;
-        gameScreen.hidden = false;
-        requestAnimationFrame(render);
-        const title = document.querySelector("#game-screen-title");
-        if (title instanceof HTMLElement) title.focus();
+    const updateLevelPresentation = () => {
+      const levelTwo = activeLevel === 2;
+      levelNumber.textContent = String(activeLevel);
+      levelObjectiveLabel.textContent = `Level ${activeLevel} objective`;
+      levelObjectiveTitle.textContent = levelTwo
+        ? "Illuminate both moving collectors"
+        : "Illuminate the Moving Collector";
+      collectorMotionLabel.textContent = levelTwo ? "Independent lanes" : "Moving target";
+      levelTwoProgressContainer.hidden = !levelTwo;
+      tutorialPanel.hidden = levelTwo || !tutorialActive && !tutorialCompletePending;
+      if (difficultyIndicator instanceof HTMLElement) {
+        difficultyIndicator.textContent = difficulty === "challenging"
+          ? "Challenging"
+          : difficulty === "gentle"
+            ? "Gentle"
+            : "Standard";
+      }
+      if (gameTitle instanceof HTMLElement) {
+        gameTitle.textContent = levelTwo ? "Level 2 – Dual Target Challenge" : "Guide the sunlight";
+      }
+      canvas.setAttribute(
+        "aria-label",
+        levelTwo
+          ? "Level 2 dual target challenge. Use the arrow keys or drag the sun mirror to aim the moving light beam at both collector lanes."
+          : "Level 1 heliostat workshop. Use the arrow keys or drag the sun mirror to aim the moving light beam at the collector.",
+      );
+      updateLevelTwoProgress();
+    };
+
+    const updateHud = (scene) => {
+      const percentage = Math.round(pressure);
+      const state = pressure >= 80 ? "critical" : pressure >= 55 ? "warning" : "safe";
+      pressureFill.style.transform = `scaleX(${pressure / 100})`;
+      pressureMeter.setAttribute("aria-valuenow", String(percentage));
+      pressureValue.textContent = `${percentage}%`;
+      pressureWidget.dataset.status = state;
+      pressureState.textContent = state[0].toUpperCase() + state.slice(1);
+      pressureWarning.hidden = state !== "critical";
+      highScore = Math.max(highScore, score);
+      scoreValue.textContent = String(score);
+      highScoreValue.textContent = String(highScore);
+      alignmentCountValue.textContent = String(alignmentCount);
+      remainingTimeValue.textContent = formatTime(remainingTime);
+      const statusText = scene.aligned
+        ? activeLevel === 2
+          ? `${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} Collector Illuminated!`
+          : "Collector Illuminated!"
+        : scene.beamBlocked
+          ? "Ink spill blocks the collector path!"
+          : "Collector Not Aligned";
+      if (sunlightStatusText.textContent !== statusText) sunlightStatusText.textContent = statusText;
+      sunlightStatus.classList.toggle("is-illuminated", scene.aligned);
+      inkWarning.hidden = !scene.beamBlocked;
+      if (activeLevel === 2) updateLevelTwoProgress(scene);
+
+      if (state === "critical" && lastPressureStatus !== "critical") playEffect("critical");
+      lastPressureStatus = state;
+    };
+
+    const renderTutorialStep = () => {
+      const steps = [
+        {
+          title: "Turn the mirror",
+          instruction: "Use the arrow keys, the − / + controls, or drag the mirror. Rotate until the sunlight no longer reaches the collector.",
+        },
+        {
+          title: "Catch the moving collector",
+          instruction: "Aim the reflected beam at the moving collector. You will see it glow when the beam is aligned.",
+        },
+        {
+          title: "Watch the pressure gauge",
+          instruction: "Pressure rises while the beam misses and falls while a collector is illuminated. Critical pressure ends the run.",
+        },
+        {
+          title: "Avoid the ink spill",
+          instruction: "A spill will cross the light path. Notice the warning, then wait or rotate away until the beam clears.",
+        },
+      ];
+      const progress = tutorialStep / steps.length * 100;
+      tutorialStepLabel.textContent = `Step ${tutorialStep + 1} of ${steps.length}`;
+      tutorialProgressLabel.textContent = `${Math.round(progress)}% complete`;
+      tutorialProgressFill.style.transform = `scaleX(${progress / 100})`;
+      tutorialProgress.setAttribute("aria-valuenow", String(tutorialStep));
+      tutorialTitle.textContent = steps[tutorialStep].title;
+      tutorialInstruction.textContent = steps[tutorialStep].instruction;
+      tutorialNextButton.hidden = true;
+      tutorialNextButton.textContent = "Continue";
+    };
+
+    const completeTutorial = () => {
+      tutorialActive = false;
+      tutorialCompletePending = true;
+      levelOneTutorialCompleted = true;
+      stopAnimation();
+      tutorialStepLabel.textContent = "Tutorial complete";
+      tutorialProgressLabel.textContent = "100% complete";
+      tutorialProgressFill.style.transform = "scaleX(1)";
+      tutorialProgress.setAttribute("aria-valuenow", "4");
+      tutorialTitle.textContent = "Level 1 is yours to explore";
+      tutorialInstruction.textContent = "You know how to aim the mirror, read the pressure gauge, and avoid ink. Continue when you are ready to begin the full challenge.";
+      tutorialNextButton.textContent = "Begin Level 1";
+      tutorialNextButton.hidden = false;
+      updateMusicPlayback();
+      playEffect("complete");
+    };
+
+    const updateTutorial = (scene, delta) => {
+      if (!tutorialActive) return;
+      if (tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
+      if (tutorialStep === 2) tutorialPressureTimer += delta;
+      if (tutorialStep === 3) {
+        if (scene.beamBlocked) tutorialSawInkBlock = true;
+        if (tutorialSawInkBlock && !scene.beamBlocked) tutorialSawInkClear = true;
+      }
+
+      const canAdvance = tutorialStep === 0
+        ? tutorialHasRotated
+        : tutorialStep === 1
+          ? tutorialSawAlignment
+          : tutorialStep === 2
+            ? tutorialPressureTimer >= 3
+            : tutorialSawInkBlock && tutorialSawInkClear;
+      tutorialNextButton.hidden = !canAdvance;
+
+      if (tutorialStep === 3 && canAdvance) completeTutorial();
+    };
+
+    const updateDirectionWarnings = (scene) => {
+      if (activeLevel !== 2) {
+        collectorDirectionWarning.hidden = true;
+        lastCollectorDirections = [null, null];
+        return;
+      }
+
+      const laneNames = ["Upper", "Lower"];
+      const changedLanes = [];
+      scene.collectorDirections.forEach((direction, index) => {
+        if (lastCollectorDirections[index] !== null && lastCollectorDirections[index] !== direction) {
+          changedLanes.push(laneNames[index]);
+        }
+        lastCollectorDirections[index] = direction;
       });
-    }
 
-    if (backButton instanceof HTMLButtonElement) {
-      backButton.addEventListener("click", () => {
-        gameScreen.hidden = true;
-        startScreen.hidden = false;
-        startButton instanceof HTMLElement && startButton.focus();
-      });
-    }
+      if (changedLanes.length > 0) {
+        directionWarningLanes = changedLanes;
+        directionWarningUntil = elapsed + 1.5;
+      }
 
-    if (instructionsButton instanceof HTMLButtonElement) {
-      instructionsButton.addEventListener("click", () => instructionsDialog.showModal());
-    }
+      collectorDirectionWarning.hidden = elapsed >= directionWarningUntil;
+      if (!collectorDirectionWarning.hidden) {
+        collectorDirectionWarning.textContent = `${directionWarningLanes.join(" & ")} collector${directionWarningLanes.length > 1 ? "s are" : " is"} changing direction!`;
+      }
+    };
 
-    if (settingsButton instanceof HTMLButtonElement) {
-      settingsButton.addEventListener("click", () => settingsDialog.showModal());
-    }
+    const showLevelComplete = () => {
+      if (victoryShown || gameOver || activeLevel !== 1) return;
+      victoryShown = true;
+      levelOneCompletedThisSession = true;
+      levelTwoUnlocked = true;
+      levelOneTutorialCompleted = true;
+      stopAnimation();
+      paused = false;
+      activeGameScreen.hidden = true;
+      gameOverScreen.hidden = true;
+      levelCompleteScreen.hidden = false;
+      const timeBonus = Math.floor(remainingTime / 12);
+      const finalTotal = score + timeBonus;
+      score = finalTotal;
+      levelOneFinalScore = finalTotal;
+      highScore = Math.max(highScore, finalTotal);
+      completedScore.textContent = String(finalTotal);
+      completedAlignments.textContent = String(alignmentCount);
+      completedTime.textContent = formatTime(remainingTime);
+      const stars = finalTotal >= 58 ? 3 : finalTotal >= 54 ? 2 : 1;
+      starRating.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+      starRating.setAttribute("aria-label", `${stars} out of 3 stars`);
+      starRatingLabel.textContent = stars === 3
+        ? "A radiant performance"
+        : stars === 2
+          ? "A bright performance"
+          : "A promising first light";
+      levelTwoNote.hidden = true;
+      levelTwoMenuButton.hidden = false;
+      scoreValue.textContent = String(score);
+      highScoreValue.textContent = String(highScore);
+      playEffect("complete");
+      updateMusicPlayback();
+      continueLevelTwoButton.focus();
+    };
+
+    const showLevelTwoComplete = () => {
+      if (victoryShown || gameOver || activeLevel !== 2) return;
+      victoryShown = true;
+      stopAnimation();
+      paused = false;
+      activeGameScreen.hidden = true;
+      gameOverScreen.hidden = true;
+      levelCompleteScreen.hidden = true;
+      levelTwoCompleteScreen.hidden = false;
+      const timeBonus = Math.floor(remainingTime / 8);
+      levelTwoFinalScore = score + timeBonus;
+      highScore = Math.max(highScore, levelTwoFinalScore);
+      levelTwoCompletedScore.textContent = String(levelTwoFinalScore);
+      levelTwoCollectorsLit.textContent = `${levelTwoProgressByLane.filter((value) => value > 0).length} / 2`;
+      levelTwoCompletedTime.textContent = formatTime(remainingTime);
+      const stars = levelTwoFinalScore >= 35 ? 3 : levelTwoFinalScore >= 28 ? 2 : 1;
+      levelTwoStarRating.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+      levelTwoStarRating.setAttribute("aria-label", `${stars} out of 3 stars`);
+      levelTwoStarLabel.textContent = stars === 3
+        ? "A masterful dual-target run"
+        : stars === 2
+          ? "A finely balanced performance"
+          : "Both targets found their light";
+      playEffect("complete");
+      updateMusicPlayback();
+      continueFinalVictoryButton.focus();
+    };
+
+    const showFinalVictory = () => {
+      if (finalVictoryShown || !victoryShown || activeLevel !== 2) return;
+      finalVictoryShown = true;
+      levelTwoCompleteScreen.hidden = true;
+      finalVictoryScreen.hidden = false;
+      combinedScoreValue.textContent = String(levelOneFinalScore + levelTwoFinalScore);
+      updateMusicPlayback();
+      playEffect("complete");
+      playAgainButton.focus();
+    };
+
+    const endGame = () => {
+      if (gameOver || victoryShown) return;
+      gameOver = true;
+      paused = false;
+      stopAnimation();
+      levelCompleteScreen.hidden = true;
+      levelTwoCompleteScreen.hidden = true;
+      finalVictoryScreen.hidden = true;
+      activeGameScreen.hidden = true;
+      gameOverScreen.hidden = false;
+      finalScore.textContent = String(score);
+      gameOverAlignments.textContent = String(alignmentCount);
+      gameOverMessage.textContent = gameOverReason === "time"
+        ? "Time ran out before the heliostat challenge was complete. Restart and try a faster alignment."
+        : "The pressure vessel reached its limit. Realign the heliostat and try again.";
+      playEffect("gameOver");
+      updateMusicPlayback();
+      restartButton.focus();
+    };
+
+    const animate = (timestamp) => {
+      animationFrame = null;
+      if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending) return;
+
+      const delta = previousFrame === 0 ? 0 : Math.min((timestamp - previousFrame) / 1000, 0.05);
+      previousFrame = timestamp;
+      elapsed += delta;
+      const easing = shouldReduceMotion() ? 1 : 1 - Math.exp(-14 * delta);
+      mirrorOffset += (targetMirrorOffset - mirrorOffset) * easing;
+      remainingTime = Math.max(0, remainingTime - delta);
+
+      const scene = paint();
+      if (scene) {
+        const alignedIndex = scene.aligned ? scene.alignedCollectorIndex : -1;
+        if (alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
+          score += 10;
+          alignmentCount += 1;
+          if (activeLevel === 2) {
+            levelTwoProgressByLane[alignedIndex] = Math.min(
+              levelTwoAlignmentGoalPerLane,
+              levelTwoProgressByLane[alignedIndex] + 1,
+            );
+            updateLevelTwoProgress();
+          }
+          playEffect("collector");
+        }
+        collectorIlluminated = scene.aligned;
+        illuminatedCollectorIndex = alignedIndex;
+        if (tutorialActive && tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
+        const difficultyMultiplier = getDifficultyProfile().pressureMultiplier;
+        const incorrectRate = (activeLevel === 2 ? 5.2 : 4.5) * difficultyMultiplier;
+        const coolingRate = (activeLevel === 2 ? 8.5 : 8) * difficultyMultiplier;
+        pressure = Math.max(0, Math.min(100, pressure + (scene.aligned ? -coolingRate : incorrectRate) * delta));
+        updateDirectionWarnings(scene);
+        updateHud(scene);
+        updateTutorial(scene, delta);
+        if (tutorialCompletePending) return;
+        if (pressure >= 100) {
+          gameOverReason = "pressure";
+          endGame();
+          return;
+        }
+        if (remainingTime <= 0) {
+          gameOverReason = "time";
+          endGame();
+          return;
+        }
+        if (activeLevel === 2 && levelTwoProgressByLane.every((value) => value > 0)) {
+          showLevelTwoComplete();
+          return;
+        }
+        if (activeLevel === 1 && !tutorialActive && !tutorialCompletePending && alignmentCount >= levelOneAlignmentGoal) {
+          showLevelComplete();
+          return;
+        }
+      }
+
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+
+    const startAnimation = () => {
+      if (!gameScreen.hidden && !paused && !gameOver && !victoryShown && !tutorialCompletePending && animationFrame === null) {
+        previousFrame = 0;
+        animationFrame = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const stopAnimation = () => {
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+      previousFrame = 0;
+    };
+
+    const rotateMirror = (direction) => {
+      if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending) return;
+      const nextOffset = Math.max(
+        -maxMirrorOffset,
+        Math.min(maxMirrorOffset, targetMirrorOffset + direction * mirrorStep),
+      );
+      if (nextOffset !== targetMirrorOffset) {
+        targetMirrorOffset = nextOffset;
+        if (tutorialActive) tutorialHasRotated = true;
+        playEffect("mirror");
+      }
+    };
+
+    const setPaused = (nextPaused) => {
+      if (gameOver || victoryShown || tutorialCompletePending) return;
+      paused = nextPaused;
+      pauseOverlay.hidden = !paused;
+      pauseButton.textContent = paused ? "Resume" : "Pause";
+      pauseButton.setAttribute("aria-pressed", String(paused));
+      rotateLeftButton.disabled = paused;
+      rotateRightButton.disabled = paused;
+      draggingMirror = false;
+      canvas.classList.remove("mirror-dragging");
+      if (paused) {
+        stopAnimation();
+        const scene = paint();
+        if (scene) updateHud(scene);
+      } else {
+        startAnimation();
+      }
+      updateMusicPlayback();
+    };
+
+    const resetGame = (level = activeLevel) => {
+      if (level === 2 && !levelTwoUnlocked) return false;
+      stopAnimation();
+      if (level === 1) {
+        levelOneFinalScore = 0;
+        levelTwoFinalScore = 0;
+      } else {
+        levelTwoFinalScore = 0;
+      }
+      activeLevel = level;
+      mirrorOffset = -0.12;
+      targetMirrorOffset = -0.12;
+      pressure = activeLevel === 1 ? 20 : 35;
+      score = 0;
+      alignmentCount = 0;
+      const profile = getDifficultyProfile();
+      remainingTime = activeLevel === 1 ? profile.levelOneTime : profile.levelTwoTime;
+      levelTwoProgressByLane = [0, 0];
+      lastCollectorDirections = [null, null];
+      directionWarningUntil = 0;
+      directionWarningLanes = [];
+      collectorIlluminated = false;
+      illuminatedCollectorIndex = -1;
+      elapsed = 0;
+      previousFrame = 0;
+      paused = false;
+      gameOver = false;
+      victoryShown = false;
+      finalVictoryShown = false;
+      gameOverReason = "pressure";
+      lastPressureStatus = "safe";
+      tutorialActive = activeLevel === 1 && !levelOneTutorialCompleted;
+      tutorialCompletePending = false;
+      tutorialStep = 0;
+      tutorialHasRotated = false;
+      tutorialSawInkBlock = false;
+      tutorialSawInkClear = false;
+      tutorialSawAlignment = false;
+      tutorialPressureTimer = 0;
+      tutorialHazardStart = 0;
+      gameScreen.hidden = false;
+      activeGameScreen.hidden = false;
+      gameOverScreen.hidden = true;
+      levelCompleteScreen.hidden = true;
+      levelTwoCompleteScreen.hidden = true;
+      finalVictoryScreen.hidden = true;
+      pauseOverlay.hidden = true;
+      pauseButton.textContent = "Pause";
+      pauseButton.setAttribute("aria-pressed", "false");
+      rotateLeftButton.disabled = false;
+      rotateRightButton.disabled = false;
+      canvas.classList.remove("mirror-dragging");
+      collectorDirectionWarning.hidden = true;
+      levelTwoMenuButton.hidden = !levelTwoUnlocked;
+      levelTwoNote.hidden = true;
+      updateLevelPresentation();
+      if (tutorialActive) renderTutorialStep();
+      const scene = paint();
+      if (scene) updateHud(scene);
+      return true;
+    };
+
+    const showMainMenu = () => {
+      stopAnimation();
+      paused = false;
+      pauseOverlay.hidden = true;
+      gameScreen.hidden = true;
+      levelCompleteScreen.hidden = true;
+      levelTwoCompleteScreen.hidden = true;
+      finalVictoryScreen.hidden = true;
+      startScreen.hidden = false;
+      levelTwoMenuButton.hidden = !levelTwoUnlocked;
+      updateMusicPlayback();
+      startButton.focus();
+    };
+
+    const startLevel = (level) => {
+      if (!resetGame(level)) return;
+      startScreen.hidden = true;
+      gameScreen.hidden = false;
+      activeGameScreen.hidden = false;
+      unlockAudio();
+      updateMusicPlayback();
+      startAnimation();
+      if (gameTitle instanceof HTMLElement) gameTitle.focus();
+    };
+
+    const resizeObserver = "ResizeObserver" in window
+      ? new ResizeObserver(() => paint())
+      : null;
+
+    if (resizeObserver) resizeObserver.observe(canvas);
+    else window.addEventListener("resize", paint);
+
+    startButton.addEventListener("click", () => startLevel(1));
+    levelTwoMenuButton.addEventListener("click", () => startLevel(2));
+
+    backButton.addEventListener("click", showMainMenu);
+
+    restartButton.addEventListener("click", () => {
+      startLevel(activeLevel);
+    });
+
+    gameOverMenuButton.addEventListener("click", showMainMenu);
+
+    pauseButton.addEventListener("click", () => setPaused(!paused));
+    resumeButton.addEventListener("click", () => {
+      setPaused(false);
+      pauseButton.focus();
+    });
+    restartLevelButton.addEventListener("click", () => startLevel(activeLevel));
+    pauseMainMenuButton.addEventListener("click", showMainMenu);
+    rotateLeftButton.addEventListener("click", () => rotateMirror(-1));
+    rotateRightButton.addEventListener("click", () => rotateMirror(1));
+
+    tutorialNextButton.addEventListener("click", () => {
+      if (tutorialCompletePending) {
+        tutorialCompletePending = false;
+        tutorialPanel.hidden = true;
+        updateMusicPlayback();
+        startAnimation();
+        return;
+      }
+      if (!tutorialActive || tutorialNextButton.hidden) return;
+      tutorialStep += 1;
+      if (tutorialStep === 2) tutorialPressureTimer = 0;
+      if (tutorialStep === 3) {
+        tutorialHazardStart = elapsed + 0.75;
+        tutorialSawInkBlock = false;
+        tutorialSawInkClear = false;
+      }
+      renderTutorialStep();
+    });
+
+    continueLevelTwoButton.addEventListener("click", () => startLevel(2));
+    replayLevelOneButton.addEventListener("click", () => startLevel(1));
+    victoryMainMenuButton.addEventListener("click", showMainMenu);
+    continueFinalVictoryButton.addEventListener("click", showFinalVictory);
+    replayLevelTwoButton.addEventListener("click", () => startLevel(2));
+    levelTwoCompletionMenuButton.addEventListener("click", showMainMenu);
+    playAgainButton.addEventListener("click", () => startLevel(1));
+    finalMainMenuButton.addEventListener("click", showMainMenu);
+
+    const toggleMusic = () => {
+      musicEnabled = !musicEnabled;
+      if (musicEnabled) unlockAudio();
+      syncAudioButtons();
+      updateMusicPlayback();
+      persistSettings();
+    };
+    musicToggleButton.addEventListener("click", toggleMusic);
+    settingsMusicToggle.addEventListener("click", toggleMusic);
+
+    effectsToggleButton.addEventListener("click", () => {
+      effectsEnabled = !effectsEnabled;
+      syncAudioButtons();
+      persistSettings();
+    });
+
+    muteButton.addEventListener("click", () => {
+      audioMuted = !audioMuted;
+      unlockAudio();
+      syncAudioButtons();
+      updateMasterVolume();
+      updateMusicPlayback();
+      persistSettings();
+    });
+
+    volumeControl.addEventListener("input", () => {
+      volume = Number(volumeControl.value) / 100;
+      unlockAudio();
+      updateMasterVolume();
+      persistSettings();
+    });
+
+    difficultySelect.addEventListener("change", () => {
+      difficulty = difficultySelect.value;
+      if (difficultyIndicator instanceof HTMLElement) {
+        difficultyIndicator.textContent = difficulty === "challenging"
+          ? "Challenging"
+          : difficulty === "gentle"
+            ? "Gentle"
+            : "Standard";
+      }
+      persistSettings();
+    });
+
+    resetSettingsButton.addEventListener("click", () => {
+      musicEnabled = settingsDefaults.musicEnabled;
+      effectsEnabled = settingsDefaults.effectsEnabled;
+      audioMuted = settingsDefaults.audioMuted;
+      volume = settingsDefaults.volume / 100;
+      difficulty = settingsDefaults.difficulty;
+      volumeControl.value = String(settingsDefaults.volume);
+      difficultySelect.value = settingsDefaults.difficulty;
+      if (reducedMotion instanceof HTMLInputElement) {
+        reducedMotion.checked = settingsDefaults.reducedMotion;
+        studio.classList.toggle("reduce-motion", settingsDefaults.reducedMotion);
+      }
+      if (highContrast instanceof HTMLInputElement) {
+        highContrast.checked = settingsDefaults.highContrast;
+        studio.classList.toggle("high-contrast", settingsDefaults.highContrast);
+      }
+      syncAudioButtons();
+      updateLevelPresentation();
+      updateMasterVolume();
+      updateMusicPlayback();
+      persistSettings();
+    });
+
+    settingsBackMenuButton.addEventListener("click", () => settingsDialog.close());
+
+    const getMirrorHit = (event) => {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return null;
+      const scene = getScene(bounds.width, bounds.height);
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      const distance = Math.hypot(x - scene.mirror.x, y - scene.mirror.y);
+
+      if (distance > Math.min(bounds.height * 0.21, bounds.width * 0.1)) return null;
+      return { scene, x, y };
+    };
+
+    const aimMirrorAtPointer = (event) => {
+      const hit = getMirrorHit(event);
+      if (!hit) return;
+      let pointerAngle = Math.atan2(hit.y - hit.scene.mirror.y, hit.x - hit.scene.mirror.x);
+      pointerAngle += Math.round((hit.scene.baseMirrorAngle - pointerAngle) / Math.PI) * Math.PI;
+      const nextOffset = Math.max(
+        -maxMirrorOffset,
+        Math.min(maxMirrorOffset, pointerAngle - hit.scene.baseMirrorAngle),
+      );
+      if (Math.abs(nextOffset - targetMirrorOffset) > 0.006) {
+        targetMirrorOffset = nextOffset;
+        if (tutorialActive) tutorialHasRotated = true;
+        playEffect("mirror");
+      }
+    };
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending || event.button !== 0 || !getMirrorHit(event)) return;
+      event.preventDefault();
+      draggingMirror = true;
+      canvas.classList.add("mirror-dragging");
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending) return;
+      if (draggingMirror) {
+        aimMirrorAtPointer(event);
+        return;
+      }
+      canvas.style.cursor = getMirrorHit(event) ? "grab" : "default";
+    });
+
+    const endMirrorDrag = (event) => {
+      if (!draggingMirror) return;
+      draggingMirror = false;
+      canvas.classList.remove("mirror-dragging");
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    };
+
+    canvas.addEventListener("pointerup", endMirrorDrag);
+    canvas.addEventListener("pointercancel", endMirrorDrag);
+
+    document.addEventListener("keydown", (event) => {
+      if (gameScreen.hidden || paused) return;
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        rotateMirror(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    });
+
+    instructionsButton.addEventListener("click", () => instructionsDialog.showModal());
+    settingsButton.addEventListener("click", () => settingsDialog.showModal());
 
     closeButtons.forEach((button) => {
       if (button instanceof HTMLButtonElement) {
@@ -110,13 +1752,20 @@ if (
     if (reducedMotion instanceof HTMLInputElement) {
       reducedMotion.addEventListener("change", () => {
         studio.classList.toggle("reduce-motion", reducedMotion.checked);
+        persistSettings();
       });
     }
 
     if (highContrast instanceof HTMLInputElement) {
       highContrast.addEventListener("change", () => {
         studio.classList.toggle("high-contrast", highContrast.checked);
+        persistSettings();
       });
     }
+
+    syncAudioButtons();
+    updateLevelPresentation();
+    updateHud(getScene(16, 9));
+    updateMirrorReadout(getScene(16, 9));
   }
 }

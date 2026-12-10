@@ -34,32 +34,244 @@
                 <span class="button-icon" aria-hidden="true">⚙</span>
                 <span>Settings</span>
               </button>
+              <button class="ink-button" id="level-two-menu-button" type="button" hidden>
+                <span class="button-icon" aria-hidden="true">✦</span>
+                <span>Play Level 2</span>
+              </button>
             </nav>
             <p class="menu-note">Take a breath, adventurer. Your story is just beginning.</p>
           </section>
 
           <section id="game-screen" class="game-screen" aria-labelledby="game-screen-title" hidden>
-            <header class="game-header game-header-playing">
-              <p class="eyebrow">A hand-drawn canvas adventure</p>
-              <h2 id="game-screen-title" tabindex="-1">Your adventure begins</h2>
-            </header>
-            <div class="canvas-frame">
-              <canvas
-                id="game-canvas"
-                aria-label="Game screen. Welcome to Ink-Stroke Heliostat Adventure."
-              >
-                Your browser does not support the HTML5 Canvas.
-              </canvas>
+            <div class="active-game-screen" id="active-game-screen">
+              <header class="game-header game-header-playing">
+                <p class="eyebrow">The heliostat workshop</p>
+                <h2 id="game-screen-title" tabindex="-1">Guide the sunlight</h2>
+              </header>
+              <div class="level-objective">
+                <span id="level-objective-label">Level 1 objective</span>
+                <strong id="level-objective-title">Illuminate the Moving Collector</strong>
+                <span class="collector-motion-indicator">
+                  <span class="collector-motion-arrow" aria-hidden="true">↔</span>
+                  <span id="collector-motion-label">Moving target</span>
+                </span>
+                <div class="level-two-progress" id="level-two-progress-container" hidden>
+                  <div class="level-two-difficulty" id="level-two-difficulty">
+                    <span>Difficulty</span>
+                    <strong>Focused</strong>
+                    <span class="difficulty-marks" aria-hidden="true">◆ ◆ ◆</span>
+                  </div>
+                  <div class="level-two-progress-heading">
+                    <span>Dual target charge</span>
+                    <strong id="level-two-progress-label">0 / 2</strong>
+                  </div>
+                  <div
+                    class="level-two-progress-track"
+                    id="level-two-progress"
+                    role="progressbar"
+                    aria-label="Level 2 dual target progress"
+                    aria-valuemin="0"
+                    aria-valuemax="2"
+                    aria-valuenow="0"
+                  >
+                    <span id="level-two-progress-fill"></span>
+                  </div>
+                  <div class="level-two-target-status" aria-label="Collector illumination status">
+                    <span class="target-status pending" id="level-two-upper-status" role="status">Upper collector: Awaiting sunlight</span>
+                    <span class="target-status pending" id="level-two-lower-status" role="status">Lower collector: Awaiting sunlight</span>
+                  </div>
+                  <p class="level-two-lane-status" id="level-two-lane-status">Illuminate both collectors to complete the objective.</p>
+                  <p class="collector-direction-warning" id="collector-direction-warning" role="status" aria-live="polite" hidden></p>
+                </div>
+              </div>
+              <section class="tutorial-panel" id="tutorial-panel" aria-labelledby="tutorial-title" aria-live="polite">
+                <div class="tutorial-progress-heading">
+                  <span id="tutorial-step-label">Step 1 of 4</span>
+                  <span id="tutorial-progress-label">0% complete</span>
+                </div>
+                <div
+                  class="tutorial-progress-track"
+                  id="tutorial-progress"
+                  role="progressbar"
+                  aria-label="Level 1 tutorial progress"
+                  aria-valuemin="0"
+                  aria-valuemax="4"
+                  aria-valuenow="0"
+                >
+                  <span id="tutorial-progress-fill"></span>
+                </div>
+                <h3 id="tutorial-title">Turn the mirror</h3>
+                <p id="tutorial-instruction">Use the arrow keys, the − / + controls, or drag the mirror. Rotate until the sunlight no longer reaches the collector.</p>
+                <button class="ink-button tutorial-next" id="tutorial-next" type="button" hidden>Continue</button>
+              </section>
+              <div class="game-hud" aria-label="Game status">
+                <div class="hud-level">
+                  <span>Level</span>
+                  <strong id="level-number">1</strong>
+                </div>
+                <div class="pressure-widget" data-status="safe">
+                  <div class="pressure-label">
+                    <span>Pressure</span>
+                    <span class="pressure-indicator">
+                      <strong id="pressure-value">20%</strong>
+                      <span class="pressure-state" id="pressure-state">Safe</span>
+                    </span>
+                  </div>
+                  <div
+                    class="pressure-track"
+                    id="pressure-meter"
+                    role="meter"
+                    aria-label="Heliostat pressure"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="20"
+                  >
+                    <span id="pressure-fill"></span>
+                  </div>
+                  <p class="pressure-warning" id="pressure-warning" role="alert" hidden>
+                    Critical pressure! Illuminate the collector now!
+                  </p>
+                </div>
+                <div class="sunlight-status" id="sunlight-status" role="status" aria-live="polite" aria-atomic="true">
+                  <span class="sunlight-status-icon" aria-hidden="true">☼</span>
+                  <strong id="sunlight-status-text">Collector Not Aligned</strong>
+                </div>
+                <div class="hud-score">
+                  <span>Score</span>
+                  <strong id="score-value" aria-live="polite">0</strong>
+                </div>
+                <div class="hud-best">
+                  <span>High score</span>
+                  <strong id="high-score-value">0</strong>
+                </div>
+                <div class="hud-alignments">
+                  <span>Alignments</span>
+                  <strong id="alignment-count">0</strong>
+                </div>
+                <div class="hud-timer" aria-label="Level 1 time remaining">
+                  <span>Time</span>
+                  <strong id="remaining-time">02:00</strong>
+                </div>
+                <button class="music-toggle" id="music-toggle" type="button" aria-pressed="true">Music: On</button>
+                <button
+                  class="pause-button"
+                  id="pause-game"
+                  type="button"
+                  aria-pressed="false"
+                >Pause</button>
+              </div>
+              <p class="ink-obstacle-warning" id="ink-warning" role="status" aria-live="polite" aria-atomic="true" hidden>
+                Ink spill blocks the collector path!
+              </p>
+              <div class="canvas-frame">
+                <canvas
+                  id="game-canvas"
+                  aria-label="Level 1 heliostat workshop. Use the arrow keys or drag the sun mirror to aim the moving light beam at the collector."
+                >
+                  Your browser does not support the HTML5 Canvas.
+                </canvas>
+              </div>
+              <div class="game-controls">
+                <div class="mirror-controls" aria-label="Mirror controls">
+                  <span class="control-label">Rotate mirror</span>
+                  <button class="rotate-button" id="rotate-left" type="button" aria-label="Rotate mirror counter-clockwise">−</button>
+                  <button class="rotate-button" id="rotate-right" type="button" aria-label="Rotate mirror clockwise">+</button>
+                  <span class="control-hint">← / → or drag the mirror</span>
+                </div>
+                <div class="mirror-readout" aria-label="Mirror orientation">
+                  <span>Angle</span>
+                  <strong id="mirror-angle">+21°</strong>
+                  <span id="mirror-direction" aria-hidden="true">➤</span>
+                </div>
+                <button class="text-button" id="back-to-menu" type="button">Return to main menu</button>
+              </div>
+              <div class="pause-overlay" id="pause-overlay" hidden>
+                <section class="pause-card" aria-labelledby="pause-title">
+                  <span class="pause-star" aria-hidden="true">✦</span>
+                  <p class="eyebrow">The parchment rests</p>
+                  <h3 id="pause-title">Adventure Paused</h3>
+                  <p>Your heliostat is safe. Resume when you are ready.</p>
+                  <div class="pause-menu-actions">
+                    <button class="ink-button ink-button-primary" id="resume-game" type="button">Resume</button>
+                    <button class="ink-button" id="restart-level" type="button">Restart Level</button>
+                    <button class="text-button" id="pause-main-menu" type="button">Main Menu</button>
+                  </div>
+                </section>
+              </div>
             </div>
-            <div class="game-controls">
-              <p>More of the adventure is coming soon.</p>
-              <button class="text-button" id="back-to-menu" type="button">Return to main menu</button>
-            </div>
+            <section class="game-over-screen" id="game-over-screen" aria-labelledby="game-over-title" hidden>
+              <div class="game-over-card">
+                <span class="game-over-ornament" aria-hidden="true">✦</span>
+                <p class="eyebrow">The workshop falls quiet</p>
+                <h2 id="game-over-title">Game Over</h2>
+                <p id="game-over-message">The pressure vessel reached its limit. Realign the heliostat and try again.</p>
+                <p class="final-score">Final score <strong id="final-score">0</strong></p>
+                  <p class="final-score">Successful alignments <strong id="game-over-alignments">0</strong></p>
+                <button class="ink-button ink-button-primary" id="restart-game" type="button">Restart</button>
+                <button class="text-button game-over-menu" id="game-over-menu" type="button">Return to main menu</button>
+              </div>
+            </section>
+            <section class="level-complete-screen" id="level-complete-screen" aria-labelledby="level-complete-title" hidden>
+              <div class="level-complete-card">
+                <span class="victory-ornament" aria-hidden="true">✦</span>
+                <p class="eyebrow">The workshop shines</p>
+                <h2 id="level-complete-title">Level 1 Complete!</h2>
+                <p class="victory-copy">You guided the sunlight through the moving collector.</p>
+                <div class="victory-stars" id="star-rating" role="img" aria-label="Three-star performance">★★★</div>
+                <p class="star-rating-label" id="star-rating-label">A radiant performance</p>
+                <dl class="victory-results">
+                  <div><dt>Final score</dt><dd id="completed-score">0</dd></div>
+                  <div><dt>Successful alignments</dt><dd id="completed-alignments">0</dd></div>
+                  <div><dt>Time remaining</dt><dd id="completed-time">02:00</dd></div>
+                </dl>
+                <p class="level-two-note" id="level-two-note" role="status" hidden></p>
+                <div class="victory-actions">
+                  <button class="ink-button ink-button-primary" id="continue-level-two" type="button">Continue to Level 2</button>
+                  <button class="ink-button" id="replay-level-one" type="button">Replay Level 1</button>
+                  <button class="text-button" id="victory-main-menu" type="button">Main Menu</button>
+                </div>
+              </div>
+            </section>
+            <section class="level-complete-screen" id="level-two-complete-screen" aria-labelledby="level-two-complete-title" hidden>
+              <div class="level-complete-card">
+                <span class="victory-ornament" aria-hidden="true">✦</span>
+                <p class="eyebrow">Two lanes, one brilliant finish</p>
+                <h2 id="level-two-complete-title">Level 2 Completed!</h2>
+                <p class="victory-copy">Both moving collectors have been illuminated.</p>
+                <div class="victory-stars" id="level-two-star-rating" role="img" aria-label="Three-star performance">★★★</div>
+                <p class="star-rating-label" id="level-two-star-label">A radiant performance</p>
+                <dl class="victory-results">
+                  <div><dt>Final Level 2 score</dt><dd id="level-two-completed-score">0</dd></div>
+                  <div><dt>Collectors illuminated</dt><dd id="level-two-collectors-lit">2 / 2</dd></div>
+                  <div><dt>Time remaining</dt><dd id="level-two-completed-time">01:15</dd></div>
+                </dl>
+                <div class="victory-actions">
+                  <button class="ink-button ink-button-primary" id="continue-to-final-victory" type="button">Celebrate the adventure</button>
+                  <button class="ink-button" id="replay-level-two" type="button">Replay Level 2</button>
+                  <button class="text-button" id="level-two-completion-menu" type="button">Main Menu</button>
+                </div>
+              </div>
+            </section>
+            <section class="level-complete-screen final-victory-screen" id="final-victory-screen" aria-labelledby="final-victory-title" hidden>
+              <div class="level-complete-card final-victory-card">
+                <span class="victory-ornament" aria-hidden="true">✦</span>
+                <p class="eyebrow">A story written in sunlight</p>
+                <h2 id="final-victory-title">Congratulations! Adventure Completed!</h2>
+                <p class="victory-copy">You mastered both heliostat challenges and brought light to the whole studio.</p>
+                <dl class="victory-results">
+                  <div><dt>Combined adventure score</dt><dd id="combined-score">0</dd></div>
+                </dl>
+                <div class="victory-actions">
+                  <button class="ink-button ink-button-primary" id="play-again" type="button">Play Again</button>
+                  <button class="text-button" id="final-main-menu" type="button">Main Menu</button>
+                </div>
+              </div>
+            </section>
           </section>
 
           <footer class="game-footer">
             <span>THE PARCHMENT STUDIO</span>
-            <span>INKED WITH WONDER · PART 2</span>
+            <span>INKED WITH WONDER · LEVELS 1–2</span>
           </footer>
         </div>
         <div class="scroll-roller scroll-roller-bottom" aria-hidden="true"></div>
@@ -70,8 +282,9 @@
       <div class="dialog-content">
         <p class="eyebrow">A note for the road</p>
         <h2 id="instructions-title">How to Play</h2>
-        <p>Choose <strong>Start Game</strong> to open the adventure screen. Keep an eye out for on-screen prompts as you explore.</p>
-        <p>This edition is the start-screen chapter; movement, objectives, and game controls will arrive in a future part.</p>
+        <p>Use the <strong>−</strong> and <strong>+</strong> buttons, the left and right arrow keys, or click and drag the mirror around its pivot.</p>
+        <p>Aim the moving beam at the collector on the right. Each successful alignment earns points once; break the beam before scoring again. Pressure falls while a collector is illuminated and rises while the beam misses. Keep it below the critical mark.</p>
+        <p>In Level 2, illuminate the upper and lower collectors separately to complete the dual-target challenge. Use the same mirror controls to switch between their lanes.</p>
         <button class="ink-button dialog-close" type="button">Back to the menu</button>
       </div>
     </dialog>
@@ -80,21 +293,60 @@
       <div class="dialog-content">
         <p class="eyebrow">Make yourself at home</p>
         <h2 id="settings-title">Settings</h2>
-        <label class="setting-row" for="reduced-motion">
-          <span>
-            <strong>Reduce motion</strong>
-            <small>Turn off decorative movement and transitions.</small>
-          </span>
-          <input id="reduced-motion" type="checkbox">
-        </label>
-        <label class="setting-row" for="high-contrast">
-          <span>
-            <strong>High-contrast parchment</strong>
-            <small>Deepen the ink and paper colors for easier reading.</small>
-          </span>
-          <input id="high-contrast" type="checkbox">
-        </label>
-        <button class="ink-button dialog-close" type="button">Back to the menu</button>
+        <div class="settings-grid">
+          <section class="settings-section" aria-labelledby="settings-audio-title">
+            <h3 id="settings-audio-title">Sound &amp; Music</h3>
+            <div class="audio-settings">
+              <button class="ink-button" id="settings-music-toggle" type="button" aria-pressed="true">Music: On</button>
+              <button class="ink-button" id="settings-effects-toggle" type="button" aria-pressed="true">Effects: On</button>
+              <button class="ink-button" id="mute-audio" type="button" aria-pressed="false">Mute</button>
+            </div>
+            <label class="volume-setting" for="volume-control">
+              <span>
+                <strong>Master volume</strong>
+                <small>Adjust the level of music and sound effects.</small>
+              </span>
+              <input id="volume-control" type="range" min="0" max="100" value="35">
+            </label>
+          </section>
+          <section class="settings-section" aria-labelledby="settings-game-title">
+            <h3 id="settings-game-title">Game &amp; Display</h3>
+            <label class="setting-row" for="difficulty-select">
+              <span>
+                <strong>Difficulty</strong>
+                <small>Adjust time, pressure, collector speed, and ink frequency.</small>
+              </span>
+              <select id="difficulty-select">
+                <option value="gentle">Gentle</option>
+                <option value="standard" selected>Standard</option>
+                <option value="challenging">Challenging</option>
+              </select>
+            </label>
+            <label class="setting-row" for="reduced-motion">
+              <span>
+                <strong>Reduce motion</strong>
+                <small>Turn off decorative movement and transitions.</small>
+              </span>
+              <input id="reduced-motion" type="checkbox">
+            </label>
+            <label class="setting-row" for="high-contrast">
+              <span>
+                <strong>High-contrast parchment</strong>
+                <small>Deepen the ink and paper colors for easier reading.</small>
+              </span>
+              <input id="high-contrast" type="checkbox">
+            </label>
+          </section>
+          <section class="settings-section settings-controls-info" aria-labelledby="settings-controls-title">
+            <h3 id="settings-controls-title">Controls</h3>
+            <p><strong>Keyboard:</strong> Left and Right Arrow keys rotate the mirror.</p>
+            <p><strong>Mouse or touch:</strong> Drag the mirror around its pivot to aim the reflected beam.</p>
+          </section>
+        </div>
+        <div class="settings-actions">
+          <button class="text-button" id="reset-settings" type="button">Reset Settings</button>
+          <button class="ink-button ink-button-primary" id="settings-back-menu" type="button">Back to Main Menu</button>
+        </div>
       </div>
     </dialog>
   </body>
