@@ -254,6 +254,7 @@ if (
     let lastEffectAt = 0;
     let lastMirrorEffectAt = 0;
     const settingsStorageKey = "ink-stroke-heliostat-settings";
+    const highScoreStorageKey = "ink-stroke-heliostat-high-score";
     const settingsDefaults = {
       musicEnabled: true,
       effectsEnabled: true,
@@ -306,6 +307,34 @@ if (
       return settings;
     };
 
+    const loadSavedHighScore = () => {
+      let serialized;
+      try {
+        serialized = window.localStorage.getItem(highScoreStorageKey);
+      } catch (error) {
+        console.error("Unable to read the saved high score.", error);
+        return 0;
+      }
+
+      if (serialized === null) return 0;
+      const savedHighScore = Number(serialized);
+      if (Number.isSafeInteger(savedHighScore) && savedHighScore >= 0) return savedHighScore;
+      console.warn("Ignoring invalid saved high score.");
+      return 0;
+    };
+
+    const saveHighScore = (candidateScore) => {
+      if (candidateScore <= highScore) return;
+      highScore = candidateScore;
+      try {
+        window.localStorage.setItem(highScoreStorageKey, String(highScore));
+      } catch (error) {
+        console.error("Unable to save the high score.", error);
+      }
+    };
+
+    highScore = loadSavedHighScore();
+
     const loadedSettings = loadSavedSettings();
     if (loadedSettings) {
       musicEnabled = loadedSettings.musicEnabled;
@@ -330,21 +359,18 @@ if (
     const levelTwoAlignmentGoal = levelTwoAlignmentGoalPerLane * 2;
     const difficultyProfiles = {
       gentle: {
-        levelOneTime: 150,
         levelTwoTime: 95,
         pressureMultiplier: 0.72,
         collectorSpeedMultiplier: 0.86,
         inkPeriodMultiplier: 1.25,
       },
       standard: {
-        levelOneTime: 120,
         levelTwoTime: 75,
         pressureMultiplier: 1,
         collectorSpeedMultiplier: 1,
         inkPeriodMultiplier: 1,
       },
       challenging: {
-        levelOneTime: 110,
         levelTwoTime: 70,
         pressureMultiplier: 1.2,
         collectorSpeedMultiplier: 1.12,
@@ -1271,7 +1297,7 @@ if (
       pressureState.textContent = state[0].toUpperCase() + state.slice(1);
       pressureWarning.hidden = state !== "critical";
       collectorMotionArrow.textContent = scene.collectorDirections[0] ? "→" : "←";
-      highScore = Math.max(highScore, score);
+      saveHighScore(score);
       scoreValue.textContent = String(score);
       highScoreValue.textContent = String(highScore);
       alignmentCountValue.textContent = String(alignmentCount);
@@ -1416,7 +1442,7 @@ if (
       const finalTotal = score + timeBonus;
       score = finalTotal;
       levelOneFinalScore = finalTotal;
-      highScore = Math.max(highScore, finalTotal);
+      saveHighScore(finalTotal);
       completedScore.textContent = String(finalTotal);
       completedAlignments.textContent = String(alignmentCount);
       completedTime.textContent = formatTime(remainingTime);
@@ -1447,7 +1473,7 @@ if (
       levelTwoCompleteScreen.hidden = false;
       const timeBonus = Math.floor(remainingTime / 8);
       levelTwoFinalScore = score + timeBonus;
-      highScore = Math.max(highScore, levelTwoFinalScore);
+      saveHighScore(levelTwoFinalScore);
       levelTwoCompletedScore.textContent = String(levelTwoFinalScore);
       levelTwoCollectorsLit.textContent = `${levelTwoProgressByLane.filter((value) => value > 0).length} / 2`;
       levelTwoCompletedTime.textContent = formatTime(remainingTime);
@@ -1626,7 +1652,7 @@ if (
       score = 0;
       alignmentCount = 0;
       const profile = getDifficultyProfile();
-      remainingTime = activeLevel === 1 ? profile.levelOneTime : profile.levelTwoTime;
+      remainingTime = activeLevel === 1 ? 120 : profile.levelTwoTime;
       levelTwoProgressByLane = [0, 0];
       lastCollectorDirections = [null, null];
       directionWarningUntil = 0;
