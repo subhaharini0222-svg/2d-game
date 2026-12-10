@@ -1393,7 +1393,7 @@ if (
         || warningSeconds <= 0;
       levelOneDifficulty.classList.toggle("is-warning", !difficultyWarning.hidden);
       if (!difficultyWarning.hidden) {
-        difficultyWarning.textContent = `Next challenge in ${Math.ceil(warningSeconds)}s`;
+        difficultyWarning.textContent = `Faster collector, tighter aim & more ink in ${Math.ceil(warningSeconds)}s`;
       }
       const statusText = scene.aligned
         ? activeLevel === 2

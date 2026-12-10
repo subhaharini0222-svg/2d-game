@@ -559,12 +559,15 @@ h1 span {
 .hud-difficulty.is-warning {
   padding: 0.4rem 0.55rem;
   border: 1px solid #a06e2f;
+  border-left-width: 4px;
   border-radius: 3px;
   background: #f5e1b4;
+  box-shadow: 0 0 0 2px rgb(160 110 47 / 12%);
 }
 
 .hud-difficulty-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
@@ -573,7 +576,9 @@ h1 span {
 }
 
 #difficulty-warning {
+  flex: 1 1 13rem;
   color: #8a4c26;
+  font-weight: 800;
   text-align: right;
 }
 
