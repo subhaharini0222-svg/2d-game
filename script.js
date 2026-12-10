@@ -222,11 +222,16 @@ if (
     let tutorialCompletePending = false;
     let tutorialStep = 0;
     let tutorialHasRotated = false;
+    let tutorialSawBeamMiss = false;
     let tutorialSawInkBlock = false;
     let tutorialSawInkClear = false;
     let tutorialSawAlignment = false;
-    let tutorialPressureTimer = 0;
+    let tutorialPressureBaseline = 20;
+    let tutorialPressurePeak = 20;
+    let tutorialSawPressureRise = false;
+    let tutorialSawPressureFall = false;
     let tutorialHazardStart = 0;
+    let tutorialSpillPosition = null;
     let victoryShown = false;
     let finalVictoryShown = false;
     let gameOverReason = "pressure";
@@ -532,7 +537,11 @@ if (
         return [makeSpill(
           width,
           height,
-          { x: 0.65, y: 0.56, radiusX: 0.06, radiusY: 0.046 },
+          {
+            ...(tutorialSpillPosition || { x: 0.65, y: 0.56 }),
+            radiusX: 0.06,
+            radiusY: 0.046,
+          },
           getSpillOpacity(phase, 0.7, 3.6),
           0,
         )];
@@ -575,7 +584,7 @@ if (
     const getScene = (width, height) => {
       const sun = { x: width * 0.25, y: height * 0.15 };
       const mirror = { x: width * 0.47, y: height * 0.59 };
-      const speed = getDifficultyProfile().collectorSpeedMultiplier;
+      const speed = getDifficultyProfile().collectorSpeedMultiplier * (tutorialActive ? 0.4 : 1);
       const upperPhase = elapsed * 0.98 * speed;
       const lowerPhase = elapsed * 1.27 * speed + 1.4;
       const upperMovement = Math.sin(upperPhase) + 0.12 * Math.sin(upperPhase * 0.5 + 0.4);
@@ -628,6 +637,24 @@ if (
         x: mirror.x + directionX * boundaryScale,
         y: mirror.y + directionY * boundaryScale,
       };
+
+      if (
+        tutorialActive
+        && tutorialStep === 3
+        && tutorialSpillPosition === null
+        && spills[0]
+        && spills[0].opacity > 0.01
+      ) {
+        const distanceToCollector = Math.hypot(collector.x - mirror.x, collector.y - mirror.y);
+        const beamLength = Math.hypot(targetLineEnd.x - mirror.x, targetLineEnd.y - mirror.y);
+        const spillDistance = Math.min(distanceToCollector * 0.55, beamLength * 0.75);
+        tutorialSpillPosition = {
+          x: (mirror.x + directionX * spillDistance) / width,
+          y: (mirror.y + directionY * spillDistance) / height,
+        };
+        spills[0].x = tutorialSpillPosition.x * width;
+        spills[0].y = tutorialSpillPosition.y * height;
+      }
 
       spills.forEach((spill) => {
         if (spill.opacity < 0.65) return;
@@ -1177,7 +1204,7 @@ if (
       const steps = [
         {
           title: "Turn the mirror",
-          instruction: "Use the arrow keys, the − / + controls, or drag the mirror. Rotate until the sunlight no longer reaches the collector.",
+          instruction: "Use the arrow keys, the − / + controls, or drag the mirror. Watch the beam leave the collector as you turn it.",
         },
         {
           title: "Catch the moving collector",
@@ -1185,7 +1212,7 @@ if (
         },
         {
           title: "Watch the pressure gauge",
-          instruction: "Pressure rises while the beam misses and falls while a collector is illuminated. Critical pressure ends the run.",
+          instruction: "This practice room is untimed and keeps you safe. Let the beam miss to watch pressure rise, then align the moving collector to make pressure fall.",
         },
         {
           title: "Avoid the ink spill",
@@ -1213,28 +1240,43 @@ if (
       tutorialProgressFill.style.transform = "scaleX(1)";
       tutorialProgress.setAttribute("aria-valuenow", "4");
       tutorialTitle.textContent = "Level 1 is yours to explore";
-      tutorialInstruction.textContent = "You know how to aim the mirror, read the pressure gauge, and avoid ink. Continue when you are ready to begin the full challenge.";
-      tutorialNextButton.textContent = "Begin Level 1";
+      tutorialInstruction.textContent = "You know how to aim the mirror, read the pressure gauge, and avoid ink. Continue when you are ready to begin the full Level 1 challenge.";
+      tutorialNextButton.textContent = "Continue to Level 1";
       tutorialNextButton.hidden = false;
       updateMusicPlayback();
       playEffect("complete");
     };
 
-    const updateTutorial = (scene, delta) => {
+    const updateTutorial = (scene) => {
       if (!tutorialActive) return;
+      if (tutorialStep === 0 && tutorialHasRotated && !scene.aligned) {
+        tutorialSawBeamMiss = true;
+      }
       if (tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
-      if (tutorialStep === 2) tutorialPressureTimer += delta;
+      if (tutorialStep === 2) {
+        if (pressure >= tutorialPressureBaseline + 3) {
+          tutorialSawPressureRise = true;
+          tutorialPressurePeak = Math.max(tutorialPressurePeak, pressure);
+        }
+        if (
+          tutorialSawPressureRise
+          && scene.aligned
+          && pressure <= tutorialPressurePeak - 0.5
+        ) {
+          tutorialSawPressureFall = true;
+        }
+      }
       if (tutorialStep === 3) {
         if (scene.beamBlocked) tutorialSawInkBlock = true;
         if (tutorialSawInkBlock && !scene.beamBlocked) tutorialSawInkClear = true;
       }
 
       const canAdvance = tutorialStep === 0
-        ? tutorialHasRotated
+        ? tutorialHasRotated && tutorialSawBeamMiss
         : tutorialStep === 1
           ? tutorialSawAlignment
           : tutorialStep === 2
-            ? tutorialPressureTimer >= 3
+            ? tutorialSawPressureRise && tutorialSawPressureFall
             : tutorialSawInkBlock && tutorialSawInkClear;
       tutorialNextButton.hidden = !canAdvance;
 
@@ -1370,12 +1412,12 @@ if (
       elapsed += delta;
       const easing = shouldReduceMotion() ? 1 : 1 - Math.exp(-14 * delta);
       mirrorOffset += (targetMirrorOffset - mirrorOffset) * easing;
-      remainingTime = Math.max(0, remainingTime - delta);
+      if (!tutorialActive) remainingTime = Math.max(0, remainingTime - delta);
 
       const scene = paint();
       if (scene) {
         const alignedIndex = scene.aligned ? scene.alignedCollectorIndex : -1;
-        if (alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
+        if (!tutorialActive && alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
           score += 10;
           alignmentCount += 1;
           if (activeLevel === 2) {
@@ -1389,20 +1431,26 @@ if (
         }
         illuminatedCollectorIndex = alignedIndex;
         if (tutorialActive && tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
-        const difficultyMultiplier = getDifficultyProfile().pressureMultiplier;
-        const incorrectRate = (activeLevel === 2 ? 5.2 : 4.5) * difficultyMultiplier;
-        const coolingRate = (activeLevel === 2 ? 8.5 : 8) * difficultyMultiplier;
-        pressure = Math.max(0, Math.min(100, pressure + (scene.aligned ? -coolingRate : incorrectRate) * delta));
+        if (!tutorialActive || tutorialStep >= 2) {
+          const difficultyMultiplier = getDifficultyProfile().pressureMultiplier;
+          const incorrectRate = (activeLevel === 2 ? 5.2 : 4.5) * difficultyMultiplier;
+          const coolingRate = (activeLevel === 2 ? 8.5 : 8) * difficultyMultiplier;
+          const pressureLimit = tutorialActive ? 78 : 100;
+          pressure = Math.max(0, Math.min(
+            pressureLimit,
+            pressure + (scene.aligned ? -coolingRate : incorrectRate) * delta,
+          ));
+        }
         updateDirectionWarnings(scene);
         updateHud(scene);
-        updateTutorial(scene, delta);
+        updateTutorial(scene);
         if (tutorialCompletePending) return;
-        if (pressure >= 100) {
+        if (!tutorialActive && pressure >= 100) {
           gameOverReason = "pressure";
           endGame();
           return;
         }
-        if (remainingTime <= 0) {
+        if (!tutorialActive && remainingTime <= 0) {
           gameOverReason = "time";
           endGame();
           return;
@@ -1478,8 +1526,6 @@ if (
         levelTwoFinalScore = 0;
       }
       activeLevel = level;
-      mirrorOffset = -0.12;
-      targetMirrorOffset = -0.12;
       pressure = activeLevel === 1 ? 20 : 35;
       score = 0;
       alignmentCount = 0;
@@ -1500,13 +1546,20 @@ if (
       lastPressureStatus = "safe";
       tutorialActive = activeLevel === 1 && !levelOneTutorialCompleted;
       tutorialCompletePending = false;
+      mirrorOffset = tutorialActive ? 0 : -0.12;
+      targetMirrorOffset = mirrorOffset;
       tutorialStep = 0;
       tutorialHasRotated = false;
+      tutorialSawBeamMiss = false;
       tutorialSawInkBlock = false;
       tutorialSawInkClear = false;
       tutorialSawAlignment = false;
-      tutorialPressureTimer = 0;
+      tutorialPressureBaseline = pressure;
+      tutorialPressurePeak = pressure;
+      tutorialSawPressureRise = false;
+      tutorialSawPressureFall = false;
       tutorialHazardStart = 0;
+      tutorialSpillPosition = null;
       gameScreen.hidden = false;
       activeGameScreen.hidden = false;
       gameOverScreen.hidden = true;
@@ -1583,17 +1636,22 @@ if (
 
     tutorialNextButton.addEventListener("click", () => {
       if (tutorialCompletePending) {
-        tutorialCompletePending = false;
-        tutorialPanel.hidden = true;
+        resetGame(1);
         updateMusicPlayback();
         startAnimation();
         return;
       }
       if (!tutorialActive || tutorialNextButton.hidden) return;
       tutorialStep += 1;
-      if (tutorialStep === 2) tutorialPressureTimer = 0;
+      if (tutorialStep === 2) {
+        tutorialPressureBaseline = pressure;
+        tutorialPressurePeak = pressure;
+        tutorialSawPressureRise = false;
+        tutorialSawPressureFall = false;
+      }
       if (tutorialStep === 3) {
         tutorialHazardStart = elapsed + 0.75;
+        tutorialSpillPosition = null;
         tutorialSawInkBlock = false;
         tutorialSawInkClear = false;
       }
