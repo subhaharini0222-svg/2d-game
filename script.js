@@ -40,8 +40,10 @@ const activeGameScreen = document.querySelector("#active-game-screen");
 const gameOverScreen = document.querySelector("#game-over-screen");
 const restartButton = document.querySelector("#restart-game");
 const gameOverMenuButton = document.querySelector("#game-over-menu");
+const gameOverTitle = document.querySelector("#game-over-title");
 const finalScore = document.querySelector("#final-score");
 const gameOverMessage = document.querySelector("#game-over-message");
+const gameOverMissionStatus = document.querySelector("#game-over-mission-status");
 const tutorialPanel = document.querySelector("#tutorial-panel");
 const tutorialStepLabel = document.querySelector("#tutorial-step-label");
 const tutorialProgressLabel = document.querySelector("#tutorial-progress-label");
@@ -64,6 +66,7 @@ const finalVictoryScreen = document.querySelector("#final-victory-screen");
 const completedScore = document.querySelector("#completed-score");
 const completedAlignments = document.querySelector("#completed-alignments");
 const completedTime = document.querySelector("#completed-time");
+const completedMissionStatus = document.querySelector("#completed-mission-status");
 const starRating = document.querySelector("#star-rating");
 const starRatingLabel = document.querySelector("#star-rating-label");
 const continueLevelTwoButton = document.querySelector("#continue-level-two");
@@ -136,8 +139,10 @@ if (
   gameOverScreen instanceof HTMLElement &&
   restartButton instanceof HTMLButtonElement &&
   gameOverMenuButton instanceof HTMLButtonElement &&
+  gameOverTitle instanceof HTMLElement &&
   finalScore instanceof HTMLElement &&
   gameOverMessage instanceof HTMLElement &&
+  gameOverMissionStatus instanceof HTMLElement &&
   tutorialPanel instanceof HTMLElement &&
   tutorialStepLabel instanceof HTMLElement &&
   tutorialProgressLabel instanceof HTMLElement &&
@@ -160,6 +165,7 @@ if (
   completedScore instanceof HTMLElement &&
   completedAlignments instanceof HTMLElement &&
   completedTime instanceof HTMLElement &&
+  completedMissionStatus instanceof HTMLElement &&
   starRating instanceof HTMLElement &&
   starRatingLabel instanceof HTMLElement &&
   continueLevelTwoButton instanceof HTMLButtonElement &&
@@ -1456,6 +1462,13 @@ if (
       levelOneTutorialCompleted = true;
       stopAnimation();
       paused = false;
+      pauseOverlay.hidden = true;
+      activeGameScreen.classList.remove("is-paused");
+      pauseButton.disabled = true;
+      rotateLeftButton.disabled = true;
+      rotateRightButton.disabled = true;
+      draggingMirror = false;
+      canvas.classList.remove("mirror-dragging");
       activeGameScreen.hidden = true;
       gameOverScreen.hidden = true;
       levelCompleteScreen.hidden = false;
@@ -1467,6 +1480,7 @@ if (
       completedScore.textContent = String(finalTotal);
       completedAlignments.textContent = String(alignmentCount);
       completedTime.textContent = formatTime(remainingTime);
+      completedMissionStatus.textContent = "Complete";
       const stars = finalTotal >= 58 ? 3 : finalTotal >= 54 ? 2 : 1;
       starRating.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
       starRating.setAttribute("aria-label", `${stars} out of 3 stars`);
@@ -1480,7 +1494,7 @@ if (
       highScoreValue.textContent = String(highScore);
       playEffect("complete");
       updateMusicPlayback();
-      continueLevelTwoButton.focus();
+      replayLevelOneButton.focus();
     };
 
     const showLevelTwoComplete = () => {
@@ -1526,15 +1540,23 @@ if (
       if (gameOver || victoryShown) return;
       gameOver = true;
       paused = false;
+      pauseOverlay.hidden = true;
       activeGameScreen.classList.remove("is-paused");
+      pauseButton.disabled = true;
+      rotateLeftButton.disabled = true;
+      rotateRightButton.disabled = true;
+      draggingMirror = false;
+      canvas.classList.remove("mirror-dragging");
       stopAnimation();
       levelCompleteScreen.hidden = true;
       levelTwoCompleteScreen.hidden = true;
       finalVictoryScreen.hidden = true;
       activeGameScreen.hidden = true;
       gameOverScreen.hidden = false;
+      gameOverTitle.textContent = `Level ${activeLevel} Game Over`;
       finalScore.textContent = String(score);
       gameOverAlignments.textContent = String(alignmentCount);
+      gameOverMissionStatus.textContent = "Incomplete";
       gameOverMessage.textContent = gameOverReason === "time"
         ? "Time ran out before the heliostat challenge was complete. Restart and try a faster alignment."
         : "The pressure vessel reached its limit. Realign the heliostat and try again.";
@@ -1560,7 +1582,7 @@ if (
         if (alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
           collectorSuccessAt = elapsed;
           collectorSuccessIndex = alignedIndex;
-          if (!tutorialActive) {
+          if (!tutorialActive && !gameOver && !victoryShown) {
             score += 10;
             alignmentCount += 1;
             scoreValue.classList.remove("score-updated");
@@ -1734,6 +1756,7 @@ if (
       pauseOverlay.hidden = true;
       pauseButton.textContent = "Pause";
       pauseButton.setAttribute("aria-pressed", "false");
+      pauseButton.disabled = false;
       rotateLeftButton.disabled = false;
       rotateRightButton.disabled = false;
       canvas.classList.remove("mirror-dragging");
@@ -1752,6 +1775,7 @@ if (
       activeGameScreen.classList.remove("is-paused");
       pauseOverlay.hidden = true;
       gameScreen.hidden = true;
+      gameOverScreen.hidden = true;
       levelCompleteScreen.hidden = true;
       levelTwoCompleteScreen.hidden = true;
       finalVictoryScreen.hidden = true;

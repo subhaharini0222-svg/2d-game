@@ -204,23 +204,24 @@
                 </section>
               </div>
             </div>
-            <section class="game-over-screen" id="game-over-screen" aria-labelledby="game-over-title" hidden>
+            <section class="game-over-screen" id="game-over-screen" role="dialog" aria-modal="true" aria-labelledby="game-over-title" aria-describedby="game-over-message" hidden>
               <div class="game-over-card">
                 <span class="game-over-ornament" aria-hidden="true">✦</span>
                 <p class="eyebrow">The workshop falls quiet</p>
-                <h2 id="game-over-title">Game Over</h2>
+                <h2 id="game-over-title">Level 1 Game Over</h2>
                 <p id="game-over-message">The pressure vessel reached its limit. Realign the heliostat and try again.</p>
                 <p class="final-score">Final score <strong id="final-score">0</strong></p>
-                  <p class="final-score">Successful alignments <strong id="game-over-alignments">0</strong></p>
-                <button class="ink-button ink-button-primary" id="restart-game" type="button">Restart</button>
-                <button class="text-button game-over-menu" id="game-over-menu" type="button">Return to main menu</button>
+                <p class="final-score">Successful alignments <strong id="game-over-alignments">0</strong></p>
+                <p class="final-score mission-status">Mission status <strong id="game-over-mission-status">Incomplete</strong></p>
+                <button class="ink-button ink-button-primary" id="restart-game" type="button">Play Again</button>
+                <button class="text-button game-over-menu" id="game-over-menu" type="button">Main Menu</button>
               </div>
             </section>
-            <section class="level-complete-screen" id="level-complete-screen" aria-labelledby="level-complete-title" hidden>
+            <section class="level-complete-screen" id="level-complete-screen" role="dialog" aria-modal="true" aria-labelledby="level-complete-title" hidden>
               <div class="level-complete-card">
                 <span class="victory-ornament" aria-hidden="true">✦</span>
                 <p class="eyebrow">The workshop shines</p>
-                <h2 id="level-complete-title">Level 1 Complete!</h2>
+                <h2 id="level-complete-title">Level 1 Victory!</h2>
                 <p class="victory-copy">You guided the sunlight through the moving collector.</p>
                 <div class="victory-stars" id="star-rating" role="img" aria-label="Three-star performance">★★★</div>
                 <p class="star-rating-label" id="star-rating-label">A radiant performance</p>
@@ -228,10 +229,11 @@
                   <div><dt>Final score</dt><dd id="completed-score">0</dd></div>
                   <div><dt>Successful alignments</dt><dd id="completed-alignments">0</dd></div>
                   <div><dt>Time remaining</dt><dd id="completed-time">02:00</dd></div>
+                  <div><dt>Mission status</dt><dd id="completed-mission-status">Complete</dd></div>
                 </dl>
                 <div class="victory-actions">
                   <button class="ink-button ink-button-primary" id="continue-level-two" type="button">Continue to Level 2</button>
-                  <button class="ink-button" id="replay-level-one" type="button">Replay Level 1</button>
+                  <button class="ink-button" id="replay-level-one" type="button">Play Again</button>
                   <button class="text-button" id="victory-main-menu" type="button">Main Menu</button>
                 </div>
               </div>
