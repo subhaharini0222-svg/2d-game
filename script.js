@@ -33,6 +33,7 @@ const difficultyWarning = document.querySelector("#difficulty-warning");
 const difficultyProgress = document.querySelector("#difficulty-progress");
 const difficultyProgressFill = document.querySelector("#difficulty-progress-fill");
 const collectorNotification = document.querySelector("#collector-notification");
+const canvasFrame = document.querySelector(".canvas-frame");
 const mirrorAngleLabel = document.querySelector("#mirror-angle");
 const mirrorDirection = document.querySelector("#mirror-direction");
 const sunlightStatus = document.querySelector("#sunlight-status");
@@ -137,6 +138,7 @@ if (
   difficultyProgress instanceof HTMLElement &&
   difficultyProgressFill instanceof HTMLElement &&
   collectorNotification instanceof HTMLElement &&
+  canvasFrame instanceof HTMLElement &&
   mirrorAngleLabel instanceof HTMLElement &&
   mirrorDirection instanceof HTMLElement &&
   sunlightStatus instanceof HTMLElement &&
@@ -642,6 +644,7 @@ if (
       if (discriminant < 0 || a === 0) return null;
       const entry = (-b - Math.sqrt(discriminant)) / (2 * a);
       const exit = (-b + Math.sqrt(discriminant)) / (2 * a);
+      if (entry <= 0 && exit >= 0) return 0;
       if (entry >= 0 && entry <= 1) return entry;
       if (exit >= 0 && exit <= 1) return exit;
       return null;
@@ -836,6 +839,8 @@ if (
 
     const drawBeam = (from, to, phase, aligned) => {
       const color = aligned ? "#fff6b0" : "#ffd66f";
+      const beamLength = Math.hypot(to.x - from.x, to.y - from.y);
+      const pulseCount = Math.max(1, Math.ceil(beamLength / 150));
       context.save();
       context.lineCap = "round";
       context.globalAlpha = aligned ? 0.95 : 0.68;
@@ -847,15 +852,17 @@ if (
       context.lineDashOffset = -phase * 32;
       strokeLine(from.x, from.y, to.x, to.y, "#fff9dc", 2.5, [12, 14]);
 
-      const pulse = (phase * 0.32) % 1;
-      const pulseX = from.x + (to.x - from.x) * pulse;
-      const pulseY = from.y + (to.y - from.y) * pulse;
-      context.beginPath();
-      context.arc(pulseX, pulseY, 4.5, 0, Math.PI * 2);
-      context.fillStyle = "#fffde6";
-      context.shadowColor = color;
-      context.shadowBlur = 12;
-      context.fill();
+      for (let pulseIndex = 0; pulseIndex < pulseCount; pulseIndex += 1) {
+        const pulse = (phase * 0.32 + pulseIndex / pulseCount) % 1;
+        const pulseX = from.x + (to.x - from.x) * pulse;
+        const pulseY = from.y + (to.y - from.y) * pulse;
+        context.beginPath();
+        context.arc(pulseX, pulseY, aligned ? 5.5 : 4.2, 0, Math.PI * 2);
+        context.fillStyle = "#fffde6";
+        context.shadowColor = color;
+        context.shadowBlur = aligned ? 16 : 12;
+        context.fill();
+      }
       context.restore();
     };
 
@@ -933,7 +940,8 @@ if (
 
     const drawInkSpill = (spill, phase, blocking = false) => {
       if (spill.opacity <= 0.01) return;
-      const scale = 0.92 + spill.opacity * 0.08 + Math.sin(phase * 2 + spill.seed) * 0.012;
+      const wobble = shouldReduceMotion() ? 0 : Math.sin(phase * 2 + spill.seed) * 0.012;
+      const scale = 0.92 + spill.opacity * 0.08 + wobble;
       const radiusX = spill.radiusX;
       const radiusY = spill.radiusY;
 
@@ -976,10 +984,10 @@ if (
       }
 
       context.shadowBlur = 0;
-      context.globalAlpha = spill.opacity * 0.22;
+      context.globalAlpha = spill.opacity * (0.18 + Math.sin(phase * 2.4 + spill.seed) * 0.04);
       strokeLine(-radiusX * 0.45, -radiusY * 0.34, radiusX * 0.04, -radiusY * 0.48, "#9a907a", Math.max(1, radiusY * 0.035));
       if (blocking) {
-        context.globalAlpha = 0.72 + Math.sin(phase * 5) * 0.12;
+        context.globalAlpha = 0.72 + (shouldReduceMotion() ? 0 : Math.sin(phase * 5) * 0.12);
         context.strokeStyle = "#f1c766";
         context.lineWidth = Math.max(2, radiusY * 0.07);
         context.setLineDash([Math.max(3, radiusY * 0.16), Math.max(2, radiusY * 0.1)]);
@@ -998,10 +1006,37 @@ if (
       context.fillStyle = paper;
       context.fillRect(0, 0, width, height);
 
+      const atmosphere = context.createRadialGradient(
+        width * 0.25,
+        height * 0.12,
+        0,
+        width * 0.25,
+        height * 0.12,
+        Math.max(width, height) * 0.72,
+      );
+      atmosphere.addColorStop(0, "rgba(255, 245, 191, 0.44)");
+      atmosphere.addColorStop(0.42, "rgba(255, 232, 162, 0.12)");
+      atmosphere.addColorStop(1, "rgba(99, 72, 42, 0.12)");
+      context.fillStyle = atmosphere;
+      context.fillRect(0, 0, width, height);
+
       context.save();
       context.globalAlpha = 0.13;
       for (let y = 12; y < height; y += 24) {
         strokeLine(0, y, width, y + Math.sin(y) * 1.5, "#765b39", 0.55);
+      }
+      context.restore();
+
+      context.save();
+      context.globalAlpha = 0.08;
+      context.strokeStyle = "#6d5031";
+      context.lineWidth = 1;
+      for (let x = 0; x < width; x += 46) {
+        const offset = Math.sin(x * 0.025) * 8;
+        context.beginPath();
+        context.moveTo(x, 0);
+        context.bezierCurveTo(x + offset, height * 0.3, x - offset, height * 0.68, x + offset * 0.5, height);
+        context.stroke();
       }
       context.restore();
 
@@ -1017,6 +1052,17 @@ if (
       context.lineTo(0, height);
       context.closePath();
       context.fill();
+
+      context.save();
+      context.globalAlpha = 0.16;
+      context.fillStyle = "#6f5031";
+      for (let tuft = 0; tuft < 14; tuft += 1) {
+        const tuftX = width * (0.03 + tuft * 0.071);
+        const tuftY = height * (0.82 + Math.sin(tuft * 2.1) * 0.025);
+        strokeLine(tuftX, tuftY, tuftX - 3, tuftY - 7, "#6f5031", 1);
+        strokeLine(tuftX, tuftY, tuftX + 3, tuftY - 8, "#6f5031", 1);
+      }
+      context.restore();
 
       context.strokeStyle = "rgba(93, 65, 38, 0.34)";
       context.lineWidth = 2;
@@ -1084,6 +1130,9 @@ if (
       const mirrorLength = Math.min(width * 0.16, height * 0.34);
       const mirrorDx = Math.cos(scene.mirrorAngle) * mirrorLength / 2;
       const mirrorDy = Math.sin(scene.mirrorAngle) * mirrorLength / 2;
+      context.save();
+      context.shadowColor = alignment ? "#fff1a7" : "rgba(76, 57, 36, 0.35)";
+      context.shadowBlur = alignment ? 13 : 4;
       strokeLine(
         scene.mirror.x - mirrorDx,
         scene.mirror.y - mirrorDy,
@@ -1092,6 +1141,7 @@ if (
         "#58422e",
         Math.max(12, height * 0.038),
       );
+      context.restore();
       strokeLine(
         scene.mirror.x - mirrorDx,
         scene.mirror.y - mirrorDy,
@@ -1178,7 +1228,7 @@ if (
         const targetAligned = alignment && scene.alignedCollectorIndex === targetIndex;
         context.save();
         context.translate(target.x, target.y);
-        context.rotate(Math.sin(phase * 0.2 + targetIndex) * 0.02);
+        context.rotate(shouldReduceMotion() ? 0 : Math.sin(phase * 0.2 + targetIndex) * 0.02);
         context.strokeStyle = targetAligned ? "#80642e" : "#735638";
         context.lineWidth = 2;
         const collectorGlow = context.createRadialGradient(
@@ -1207,7 +1257,7 @@ if (
         context.lineTo(0, targetRadius * 1.15);
         context.stroke();
         if (targetAligned) {
-          const glowPulse = 0.22 + Math.sin(phase * 4) * 0.08;
+          const glowPulse = 0.22 + (shouldReduceMotion() ? 0 : Math.sin(phase * 4) * 0.08);
           context.beginPath();
           context.arc(0, 0, targetRadius * 1.45, 0, Math.PI * 2);
           context.fillStyle = `rgba(255, 226, 130, ${glowPulse})`;
@@ -1278,6 +1328,7 @@ if (
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       const scene = getScene(bounds.width, bounds.height);
       drawScene(bounds.width, bounds.height, shouldReduceMotion() ? 0 : elapsed, scene.aligned, scene);
+      canvasFrame.classList.toggle("is-illuminated", scene.aligned);
       updateMirrorReadout(scene);
       return scene;
     };
@@ -1636,11 +1687,12 @@ if (
       animationFrame = null;
       if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending) return;
 
-      const delta = previousFrame === 0 ? 0 : Math.min((timestamp - previousFrame) / 1000, 0.05);
+      const timestampDelta = previousFrame === 0 ? 0 : (timestamp - previousFrame) / 1000;
+      const delta = Number.isFinite(timestampDelta) ? Math.min(timestampDelta, 0.05) : 0;
       previousFrame = timestamp;
       elapsed += delta;
       if (activeLevel === 1 && !tutorialActive) levelOnePlayTime += delta;
-      const easing = shouldReduceMotion() ? 1 : 1 - Math.exp(-14 * delta);
+      const easing = shouldReduceMotion() ? 1 : 1 - Math.exp(-16 * delta);
       mirrorOffset += (targetMirrorOffset - mirrorOffset) * easing;
       if (!tutorialActive) remainingTime = Math.max(0, remainingTime - delta);
 

@@ -496,6 +496,24 @@ h1 span {
   font-family: "Trebuchet MS", Arial, sans-serif;
 }
 
+.hud-best,
+.hud-alignments,
+.hud-timer {
+  min-height: 2.45rem;
+  align-content: center;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid rgb(121 86 48 / 28%);
+  border-radius: 4px;
+  background: rgb(255 250 230 / 52%);
+  box-shadow: inset 0 1px 3px rgb(75 50 27 / 7%);
+}
+
+.hud-best strong,
+.hud-alignments strong,
+.hud-timer strong {
+  font-variant-numeric: tabular-nums;
+}
+
 .hud-level,
 .hud-score {
   display: grid;
@@ -967,10 +985,6 @@ h1 span {
   to {
     transform: translateX(3px);
   }
-
-  .settings-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @keyframes direction-warning {
@@ -1191,6 +1205,23 @@ h1 span {
   background: var(--paper);
   box-shadow:
     0 0 0 5px rgb(121 86 48 / 12%),
+    inset 0 0 18px rgb(75 50 27 / 13%);
+}
+
+.canvas-frame::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid rgb(255 248 216 / 28%);
+  box-shadow: inset 0 0 28px rgb(82 53 27 / 14%);
+  content: "";
+  pointer-events: none;
+}
+
+.canvas-frame.is-illuminated {
+  box-shadow:
+    0 0 0 5px rgb(191 161 63 / 18%),
+    0 0 22px rgb(227 191 91 / 27%),
     inset 0 0 18px rgb(75 50 27 / 13%);
 }
 
@@ -1583,6 +1614,12 @@ canvas.mirror-dragging {
     gap: 0.65rem;
     padding: 0.65rem;
   }
+
+  .hud-best,
+  .hud-alignments,
+  .hud-timer {
+    min-width: 0;
+  }
 }
 
 @media (max-width: 520px) {
@@ -1634,6 +1671,32 @@ canvas.mirror-dragging {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .hud-best,
+  .hud-alignments,
+  .hud-timer {
+    min-height: 2.7rem;
+    padding-inline: 0.25rem;
+  }
+
+  .hud-best strong,
+  .hud-alignments strong,
+  .hud-timer strong {
+    font-size: 1.05rem;
+  }
+
+  .pressure-label {
+    align-items: flex-start;
+  }
+
+  .pressure-indicator {
+    gap: 0.35rem;
+  }
+
+  .sunlight-status {
+    min-height: 2.8rem;
+    padding-inline: 0.45rem;
+  }
+
   .music-toggle,
   .pause-button {
     width: 100%;
@@ -1672,6 +1735,34 @@ canvas.mirror-dragging {
 
   .victory-results > div {
     font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .studio {
+    padding-inline: 0.4rem;
+  }
+
+  .scroll-paper {
+    padding-inline: 0.65rem;
+  }
+
+  .game-hud {
+    gap: 0.45rem;
+  }
+
+  .pressure-indicator {
+    align-items: flex-end;
+    flex-direction: column;
+  }
+
+  .game-controls {
+    gap: 0.75rem;
+  }
+
+  .control-hint {
+    flex-basis: 100%;
+    margin-left: 0;
   }
 }
 
