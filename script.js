@@ -214,6 +214,8 @@ if (
     let directionWarningUntil = 0;
     let directionWarningLanes = [];
     let illuminatedCollectorIndex = -1;
+    let collectorSuccessAt = -Infinity;
+    let collectorSuccessIndex = -1;
     let elapsed = 0;
     let previousFrame = 0;
     let animationFrame = null;
@@ -587,8 +589,12 @@ if (
       const sun = { x: width * 0.25, y: height * 0.15 };
       const mirror = { x: width * 0.47, y: height * 0.59 };
       const speed = getDifficultyProfile().collectorSpeedMultiplier * (tutorialActive ? 0.4 : 1);
-      const collectorRadius = Math.max(16, Math.min(width * 0.06, height * 0.13));
-      const collectorMargin = Math.min(width / 2, collectorRadius * 1.8);
+      const collectorRadius = Math.min(
+        Math.max(16, Math.min(width * 0.06, height * 0.13)),
+        width / 2,
+        height * (activeLevel === 2 ? 0.34 : 0.47),
+      );
+      const collectorMargin = collectorRadius;
       const collectorCenterX = Math.max(
         collectorMargin,
         Math.min(width * 0.76, width - collectorMargin),
@@ -619,7 +625,13 @@ if (
           },
         ]
         : [{
-          x: collectorCenterX + Math.sin(elapsed * 0.55 * speed) * horizontalMovementRange,
+          x: Math.max(
+            collectorRadius,
+            Math.min(
+              width - collectorRadius,
+              collectorCenterX + Math.sin(elapsed * 0.55 * speed) * horizontalMovementRange,
+            ),
+          ),
           y: height * 0.53,
           lane: "single",
         }];
@@ -693,6 +705,14 @@ if (
         mirror,
         collector,
         collectors,
+        collectorRadius,
+        collectorMovementRange: activeLevel === 1
+          ? {
+            left: collectorCenterX - horizontalMovementRange,
+            right: collectorCenterX + horizontalMovementRange,
+            y: collector.y - collectorRadius * 1.9,
+          }
+          : null,
         collectorDirections: activeLevel === 2
           ? [upperDirection, lowerDirection]
           : [Math.cos(elapsed * 0.55 * speed) >= 0],
@@ -704,6 +724,8 @@ if (
         reflectedAngle,
         alignedCollectorIndex: hitCollectorIndex,
         aligned: hitCollectorIndex >= 0,
+        collectorSuccessIndex,
+        collectorSuccessAge: elapsed - collectorSuccessAt,
         beamEnd: beamBlocked
           ? {
             x: mirror.x + (targetLineEnd.x - mirror.x) * blockingDistance,
@@ -1024,7 +1046,7 @@ if (
         );
       }
 
-      const targetRadius = Math.max(14, Math.min(width * 0.06, height * 0.13));
+      const targetRadius = scene.collectorRadius;
       if (scene.collectors.length > 1) {
         context.save();
         context.setLineDash([6, 8]);
@@ -1039,6 +1061,34 @@ if (
         context.restore();
       }
 
+      if (scene.collectorMovementRange) {
+        const { left, right, y } = scene.collectorMovementRange;
+        context.save();
+        context.strokeStyle = "rgba(100, 74, 43, 0.5)";
+        context.fillStyle = "#795a34";
+        context.lineWidth = 1.5;
+        context.setLineDash([3, 5]);
+        context.beginPath();
+        context.moveTo(left, y);
+        context.lineTo(right, y);
+        context.stroke();
+        context.setLineDash([]);
+        for (const endpoint of [left, right]) {
+          context.beginPath();
+          context.moveTo(endpoint, y - 4);
+          context.lineTo(endpoint, y + 4);
+          context.stroke();
+        }
+        context.beginPath();
+        context.arc(scene.collector.x, y, 3, 0, Math.PI * 2);
+        context.fill();
+        context.font = `700 ${Math.max(9, height * 0.03)}px "Trebuchet MS", Arial, sans-serif`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(scene.collectorDirections[0] ? "→" : "←", scene.collector.x, y - 9);
+        context.restore();
+      }
+
       scene.collectors.forEach((target, targetIndex) => {
         const targetAligned = alignment && scene.alignedCollectorIndex === targetIndex;
         context.save();
@@ -1046,6 +1096,20 @@ if (
         context.rotate(Math.sin(phase * 0.2 + targetIndex) * 0.02);
         context.strokeStyle = targetAligned ? "#80642e" : "#735638";
         context.lineWidth = 2;
+        const collectorGlow = context.createRadialGradient(
+          0,
+          0,
+          targetRadius * 0.12,
+          0,
+          0,
+          targetRadius * 1.75,
+        );
+        collectorGlow.addColorStop(0, targetAligned ? "rgba(255, 237, 153, 0.5)" : "rgba(255, 225, 148, 0.18)");
+        collectorGlow.addColorStop(1, "rgba(255, 220, 130, 0)");
+        context.beginPath();
+        context.arc(0, 0, targetRadius * 1.75, 0, Math.PI * 2);
+        context.fillStyle = collectorGlow;
+        context.fill();
         for (let ring = 1; ring <= 3; ring += 1) {
           context.beginPath();
           context.arc(0, 0, targetRadius * ring / 3, 0, Math.PI * 2);
@@ -1071,6 +1135,20 @@ if (
           context.shadowColor = "#ffe69a";
           context.shadowBlur = 15;
           context.fill();
+        }
+        if (
+          scene.collectorSuccessIndex === targetIndex
+          && scene.collectorSuccessAge >= 0
+          && scene.collectorSuccessAge < 0.8
+        ) {
+          const progress = scene.collectorSuccessAge / 0.8;
+          context.globalAlpha = 1 - progress;
+          context.strokeStyle = "#fff1a8";
+          context.lineWidth = Math.max(1.5, targetRadius * 0.07 * (1 - progress));
+          context.beginPath();
+          context.arc(0, 0, targetRadius * (1.15 + progress * 1.4), 0, Math.PI * 2);
+          context.stroke();
+          context.globalAlpha = 1;
         }
         context.restore();
 
@@ -1431,17 +1509,21 @@ if (
       const scene = paint();
       if (scene) {
         const alignedIndex = scene.aligned ? scene.alignedCollectorIndex : -1;
-        if (!tutorialActive && alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
-          score += 10;
-          alignmentCount += 1;
-          if (activeLevel === 2) {
-            levelTwoProgressByLane[alignedIndex] = Math.min(
-              levelTwoAlignmentGoalPerLane,
-              levelTwoProgressByLane[alignedIndex] + 1,
-            );
-            updateLevelTwoProgress();
+        if (alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
+          collectorSuccessAt = elapsed;
+          collectorSuccessIndex = alignedIndex;
+          if (!tutorialActive) {
+            score += 10;
+            alignmentCount += 1;
+            if (activeLevel === 2) {
+              levelTwoProgressByLane[alignedIndex] = Math.min(
+                levelTwoAlignmentGoalPerLane,
+                levelTwoProgressByLane[alignedIndex] + 1,
+              );
+              updateLevelTwoProgress();
+            }
+            playEffect("collector");
           }
-          playEffect("collector");
         }
         illuminatedCollectorIndex = alignedIndex;
         if (tutorialActive && tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
@@ -1550,6 +1632,8 @@ if (
       directionWarningUntil = 0;
       directionWarningLanes = [];
       illuminatedCollectorIndex = -1;
+      collectorSuccessAt = -Infinity;
+      collectorSuccessIndex = -1;
       elapsed = 0;
       previousFrame = 0;
       paused = false;
