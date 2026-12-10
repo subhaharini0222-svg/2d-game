@@ -784,7 +784,7 @@ if (
       context.restore();
     };
 
-    const drawInkSpill = (spill, phase) => {
+    const drawInkSpill = (spill, phase, blocking = false) => {
       if (spill.opacity <= 0.01) return;
       const scale = 0.92 + spill.opacity * 0.08 + Math.sin(phase * 2 + spill.seed) * 0.012;
       const radiusX = spill.radiusX;
@@ -831,6 +831,15 @@ if (
       context.shadowBlur = 0;
       context.globalAlpha = spill.opacity * 0.22;
       strokeLine(-radiusX * 0.45, -radiusY * 0.34, radiusX * 0.04, -radiusY * 0.48, "#9a907a", Math.max(1, radiusY * 0.035));
+      if (blocking) {
+        context.globalAlpha = 0.72 + Math.sin(phase * 5) * 0.12;
+        context.strokeStyle = "#f1c766";
+        context.lineWidth = Math.max(2, radiusY * 0.07);
+        context.setLineDash([Math.max(3, radiusY * 0.16), Math.max(2, radiusY * 0.1)]);
+        context.beginPath();
+        context.ellipse(0, 0, radiusX * 1.18, radiusY * 1.2, 0, 0, Math.PI * 2);
+        context.stroke();
+      }
       context.restore();
     };
 
@@ -871,7 +880,11 @@ if (
 
       drawBeam(scene.sun, scene.mirror, phase, alignment);
       drawBeam(scene.mirror, scene.beamEnd, phase + 0.7, alignment);
-      scene.spills.forEach((spill) => drawInkSpill(spill, phase));
+      scene.spills.forEach((spill) => drawInkSpill(
+        spill,
+        phase,
+        scene.blockingSpill === spill,
+      ));
 
       const groundY = height * 0.84;
       const machineX = width * 0.48;
