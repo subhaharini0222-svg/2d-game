@@ -25,7 +25,9 @@ const scoreValue = document.querySelector("#score-value");
 const highScoreValue = document.querySelector("#high-score-value");
 const alignmentCountValue = document.querySelector("#alignment-count");
 const remainingTimeValue = document.querySelector("#remaining-time");
+const lowTimeWarning = document.querySelector("#low-time-warning");
 const timerDisplay = document.querySelector(".hud-timer");
+const collectorNotification = document.querySelector("#collector-notification");
 const mirrorAngleLabel = document.querySelector("#mirror-angle");
 const mirrorDirection = document.querySelector("#mirror-direction");
 const sunlightStatus = document.querySelector("#sunlight-status");
@@ -119,7 +121,9 @@ if (
   highScoreValue instanceof HTMLElement &&
   alignmentCountValue instanceof HTMLElement &&
   remainingTimeValue instanceof HTMLElement &&
+  lowTimeWarning instanceof HTMLElement &&
   timerDisplay instanceof HTMLElement &&
+  collectorNotification instanceof HTMLElement &&
   mirrorAngleLabel instanceof HTMLElement &&
   mirrorDirection instanceof HTMLElement &&
   sunlightStatus instanceof HTMLElement &&
@@ -216,6 +220,7 @@ if (
     let illuminatedCollectorIndex = -1;
     let collectorSuccessAt = -Infinity;
     let collectorSuccessIndex = -1;
+    let collectorNotificationUntil = -Infinity;
     let elapsed = 0;
     let previousFrame = 0;
     let animationFrame = null;
@@ -1292,25 +1297,41 @@ if (
       pressureFill.style.transform = `scaleX(${pressure / 100})`;
       pressureMeter.setAttribute("aria-valuenow", String(percentage));
       pressureMeter.setAttribute("aria-valuetext", `${percentage}%, ${state}`);
-      pressureValue.textContent = `${percentage}%`;
+      const pressureText = `${percentage}%`;
+      if (pressureValue.textContent !== pressureText) pressureValue.textContent = pressureText;
       pressureWidget.dataset.status = state;
-      pressureState.textContent = state[0].toUpperCase() + state.slice(1);
-      pressureWarning.hidden = state !== "critical";
+      const pressureStateText = state[0].toUpperCase() + state.slice(1);
+      if (pressureState.textContent !== pressureStateText) pressureState.textContent = pressureStateText;
+      const pressureWarningText = state === "critical"
+        ? "Critical pressure! Illuminate the collector now!"
+        : "Pressure rising! Realign the collector.";
+      if (pressureWarning.textContent !== pressureWarningText) {
+        pressureWarning.textContent = pressureWarningText;
+      }
+      pressureWarning.hidden = state === "safe";
       collectorMotionArrow.textContent = scene.collectorDirections[0] ? "→" : "←";
       saveHighScore(score);
-      scoreValue.textContent = String(score);
-      highScoreValue.textContent = String(highScore);
-      alignmentCountValue.textContent = String(alignmentCount);
-      remainingTimeValue.textContent = formatTime(remainingTime);
+      const scoreText = String(score);
+      if (scoreValue.textContent !== scoreText) scoreValue.textContent = scoreText;
+      const highScoreText = String(highScore);
+      if (highScoreValue.textContent !== highScoreText) highScoreValue.textContent = highScoreText;
+      const alignmentText = String(alignmentCount);
+      if (alignmentCountValue.textContent !== alignmentText) alignmentCountValue.textContent = alignmentText;
+      const timeText = formatTime(remainingTime);
+      if (remainingTimeValue.textContent !== timeText) remainingTimeValue.textContent = timeText;
+      const lowTime = remainingTime <= 20;
+      timerDisplay.classList.toggle("is-low-time", lowTime);
+      lowTimeWarning.hidden = !lowTime;
       const statusText = scene.aligned
         ? activeLevel === 2
-          ? `${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} Collector Illuminated!`
-          : "Collector Illuminated!"
+          ? `Sunlight ON · ${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} Collector Illuminated!`
+          : "Sunlight ON · Collector Illuminated!"
         : scene.beamBlocked
-          ? "Ink spill blocks the collector path!"
-          : "Collector Not Aligned";
+          ? "Sunlight OFF · Ink spill blocks the collector path!"
+          : "Sunlight OFF · Collector Not Aligned";
       if (sunlightStatusText.textContent !== statusText) sunlightStatusText.textContent = statusText;
       sunlightStatus.classList.toggle("is-illuminated", scene.aligned);
+      collectorNotification.hidden = elapsed >= collectorNotificationUntil;
       inkWarning.hidden = !scene.beamBlocked;
       if (activeLevel === 2) updateLevelTwoProgress(scene);
 
@@ -1541,6 +1562,18 @@ if (
           if (!tutorialActive) {
             score += 10;
             alignmentCount += 1;
+            scoreValue.classList.remove("score-updated");
+            void scoreValue.offsetWidth;
+            scoreValue.classList.add("score-updated");
+            const collectorName = activeLevel === 2
+              ? `${alignedIndex === 0 ? "Upper" : "Lower"} collector`
+              : "Collector";
+            collectorNotification.textContent = `${collectorName} illuminated! +10 points`;
+            collectorNotification.hidden = false;
+            collectorNotification.classList.remove("is-visible");
+            void collectorNotification.offsetWidth;
+            collectorNotification.classList.add("is-visible");
+            collectorNotificationUntil = elapsed + 1.8;
             if (activeLevel === 2) {
               levelTwoProgressByLane[alignedIndex] = Math.min(
                 levelTwoAlignmentGoalPerLane,
@@ -1660,6 +1693,10 @@ if (
       illuminatedCollectorIndex = -1;
       collectorSuccessAt = -Infinity;
       collectorSuccessIndex = -1;
+      collectorNotificationUntil = -Infinity;
+      collectorNotification.hidden = true;
+      collectorNotification.classList.remove("is-visible");
+      scoreValue.classList.remove("score-updated");
       elapsed = 0;
       previousFrame = 0;
       paused = false;
