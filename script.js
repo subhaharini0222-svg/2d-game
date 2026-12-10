@@ -1,8 +1,20 @@
 "use strict";
 
 const canvas = document.querySelector("#game-canvas");
+const studio = document.querySelector(".studio");
+const startScreen = document.querySelector("#start-screen");
+const gameScreen = document.querySelector("#game-screen");
+const instructionsDialog = document.querySelector("#instructions-dialog");
+const settingsDialog = document.querySelector("#settings-dialog");
 
-if (canvas instanceof HTMLCanvasElement) {
+if (
+  canvas instanceof HTMLCanvasElement &&
+  studio instanceof HTMLElement &&
+  startScreen instanceof HTMLElement &&
+  gameScreen instanceof HTMLElement &&
+  instructionsDialog instanceof HTMLDialogElement &&
+  settingsDialog instanceof HTMLDialogElement
+) {
   const context = canvas.getContext("2d");
 
   if (context) {
@@ -51,5 +63,60 @@ if (canvas instanceof HTMLCanvasElement) {
     }
 
     render();
+
+    const startButton = document.querySelector("#start-game");
+    const backButton = document.querySelector("#back-to-menu");
+    const instructionsButton = document.querySelector("#how-to-play");
+    const settingsButton = document.querySelector("#open-settings");
+    const closeButtons = document.querySelectorAll(".dialog-close");
+    const reducedMotion = document.querySelector("#reduced-motion");
+    const highContrast = document.querySelector("#high-contrast");
+
+    if (startButton instanceof HTMLButtonElement) {
+      startButton.addEventListener("click", () => {
+        startScreen.hidden = true;
+        gameScreen.hidden = false;
+        requestAnimationFrame(render);
+        const title = document.querySelector("#game-screen-title");
+        if (title instanceof HTMLElement) title.focus();
+      });
+    }
+
+    if (backButton instanceof HTMLButtonElement) {
+      backButton.addEventListener("click", () => {
+        gameScreen.hidden = true;
+        startScreen.hidden = false;
+        startButton instanceof HTMLElement && startButton.focus();
+      });
+    }
+
+    if (instructionsButton instanceof HTMLButtonElement) {
+      instructionsButton.addEventListener("click", () => instructionsDialog.showModal());
+    }
+
+    if (settingsButton instanceof HTMLButtonElement) {
+      settingsButton.addEventListener("click", () => settingsDialog.showModal());
+    }
+
+    closeButtons.forEach((button) => {
+      if (button instanceof HTMLButtonElement) {
+        button.addEventListener("click", () => {
+          const dialog = button.closest("dialog");
+          if (dialog instanceof HTMLDialogElement) dialog.close();
+        });
+      }
+    });
+
+    if (reducedMotion instanceof HTMLInputElement) {
+      reducedMotion.addEventListener("change", () => {
+        studio.classList.toggle("reduce-motion", reducedMotion.checked);
+      });
+    }
+
+    if (highContrast instanceof HTMLInputElement) {
+      highContrast.addEventListener("change", () => {
+        studio.classList.toggle("high-contrast", highContrast.checked);
+      });
+    }
   }
 }

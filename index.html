@@ -10,26 +10,92 @@
   </head>
   <body>
     <main class="studio">
-      <section class="game-container" aria-labelledby="game-title">
-        <header class="game-header">
-          <p class="eyebrow">A hand-drawn canvas adventure</p>
-          <h1 id="game-title">Ink-Stroke Heliostat Adventure</h1>
-        </header>
+      <section class="game-container" aria-label="Ink-Stroke Heliostat Adventure">
+        <div class="scroll-roller scroll-roller-top" aria-hidden="true"></div>
+        <div class="scroll-paper">
+          <section id="start-screen" class="start-screen" aria-labelledby="game-title">
+            <header class="game-header">
+              <p class="eyebrow">The Parchment Studio presents</p>
+              <div class="title-ornament" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div>
+              <h1 id="game-title">Ink-Stroke<br><span>Heliostat Adventure</span></h1>
+              <p class="tagline">A hand-drawn adventure awaits beyond the page.</p>
+            </header>
 
-        <div class="canvas-frame">
-          <canvas
-            id="game-canvas"
-            aria-label="Game screen. Welcome to Ink-Stroke Heliostat Adventure."
-          >
-            Your browser does not support the HTML5 Canvas.
-          </canvas>
+            <nav class="menu-actions" aria-label="Main menu">
+              <button class="ink-button ink-button-primary" id="start-game" type="button">
+                <span class="button-icon" aria-hidden="true">➤</span>
+                <span>Start Game</span>
+              </button>
+              <button class="ink-button" id="how-to-play" type="button">
+                <span class="button-icon" aria-hidden="true">✎</span>
+                <span>How to Play</span>
+              </button>
+              <button class="ink-button" id="open-settings" type="button">
+                <span class="button-icon" aria-hidden="true">⚙</span>
+                <span>Settings</span>
+              </button>
+            </nav>
+            <p class="menu-note">Take a breath, adventurer. Your story is just beginning.</p>
+          </section>
+
+          <section id="game-screen" class="game-screen" aria-labelledby="game-screen-title" hidden>
+            <header class="game-header game-header-playing">
+              <p class="eyebrow">A hand-drawn canvas adventure</p>
+              <h2 id="game-screen-title">Your adventure begins</h2>
+            </header>
+            <div class="canvas-frame">
+              <canvas
+                id="game-canvas"
+                aria-label="Game screen. Welcome to Ink-Stroke Heliostat Adventure."
+              >
+                Your browser does not support the HTML5 Canvas.
+              </canvas>
+            </div>
+            <div class="game-controls">
+              <p>More of the adventure is coming soon.</p>
+              <button class="text-button" id="back-to-menu" type="button">Return to main menu</button>
+            </div>
+          </section>
+
+          <footer class="game-footer">
+            <span>THE PARCHMENT STUDIO</span>
+            <span>INKED WITH WONDER · PART 2</span>
+          </footer>
         </div>
-
-        <footer class="game-footer">
-          <span>THE PARCHMENT STUDIO</span>
-          <span>PART 1 · THE ADVENTURE BEGINS</span>
-        </footer>
+        <div class="scroll-roller scroll-roller-bottom" aria-hidden="true"></div>
       </section>
     </main>
+
+    <dialog class="paper-dialog" id="instructions-dialog" aria-labelledby="instructions-title">
+      <div class="dialog-content">
+        <p class="eyebrow">A note for the road</p>
+        <h2 id="instructions-title">How to Play</h2>
+        <p>Choose <strong>Start Game</strong> to open the adventure screen. Keep an eye out for on-screen prompts as you explore.</p>
+        <p>This edition is the start-screen chapter; movement, objectives, and game controls will arrive in a future part.</p>
+        <button class="ink-button dialog-close" type="button">Back to the menu</button>
+      </div>
+    </dialog>
+
+    <dialog class="paper-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <div class="dialog-content">
+        <p class="eyebrow">Make yourself at home</p>
+        <h2 id="settings-title">Settings</h2>
+        <label class="setting-row" for="reduced-motion">
+          <span>
+            <strong>Reduce motion</strong>
+            <small>Turn off decorative movement and transitions.</small>
+          </span>
+          <input id="reduced-motion" type="checkbox">
+        </label>
+        <label class="setting-row" for="high-contrast">
+          <span>
+            <strong>High-contrast parchment</strong>
+            <small>Deepen the ink and paper colors for easier reading.</small>
+          </span>
+          <input id="high-contrast" type="checkbox">
+        </label>
+        <button class="ink-button dialog-close" type="button">Back to the menu</button>
+      </div>
+    </dialog>
   </body>
 </html>
