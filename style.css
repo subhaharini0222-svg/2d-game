@@ -31,7 +31,7 @@
 }
 
 body {
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
   margin: 0;
   background:
@@ -736,7 +736,7 @@ h1 span {
 }
 
 .level-complete-screen {
-  position: absolute;
+  position: fixed;
   z-index: 4;
   inset: 0;
   display: grid;
@@ -1466,11 +1466,6 @@ canvas.mirror-dragging {
 
   .audio-settings {
     grid-template-columns: 1fr;
-  }
-
-  .level-complete-screen {
-    position: fixed;
-    inset: 0;
   }
 
   .victory-results > div {

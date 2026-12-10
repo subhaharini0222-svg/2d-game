@@ -25,6 +25,7 @@ const scoreValue = document.querySelector("#score-value");
 const highScoreValue = document.querySelector("#high-score-value");
 const alignmentCountValue = document.querySelector("#alignment-count");
 const remainingTimeValue = document.querySelector("#remaining-time");
+const timerDisplay = document.querySelector(".hud-timer");
 const mirrorAngleLabel = document.querySelector("#mirror-angle");
 const mirrorDirection = document.querySelector("#mirror-direction");
 const sunlightStatus = document.querySelector("#sunlight-status");
@@ -63,7 +64,6 @@ const completedAlignments = document.querySelector("#completed-alignments");
 const completedTime = document.querySelector("#completed-time");
 const starRating = document.querySelector("#star-rating");
 const starRatingLabel = document.querySelector("#star-rating-label");
-const levelTwoNote = document.querySelector("#level-two-note");
 const continueLevelTwoButton = document.querySelector("#continue-level-two");
 const replayLevelOneButton = document.querySelector("#replay-level-one");
 const victoryMainMenuButton = document.querySelector("#victory-main-menu");
@@ -118,6 +118,7 @@ if (
   highScoreValue instanceof HTMLElement &&
   alignmentCountValue instanceof HTMLElement &&
   remainingTimeValue instanceof HTMLElement &&
+  timerDisplay instanceof HTMLElement &&
   mirrorAngleLabel instanceof HTMLElement &&
   mirrorDirection instanceof HTMLElement &&
   sunlightStatus instanceof HTMLElement &&
@@ -156,7 +157,6 @@ if (
   completedTime instanceof HTMLElement &&
   starRating instanceof HTMLElement &&
   starRatingLabel instanceof HTMLElement &&
-  levelTwoNote instanceof HTMLElement &&
   continueLevelTwoButton instanceof HTMLButtonElement &&
   replayLevelOneButton instanceof HTMLButtonElement &&
   victoryMainMenuButton instanceof HTMLButtonElement &&
@@ -211,7 +211,6 @@ if (
     let lastCollectorDirections = [null, null];
     let directionWarningUntil = 0;
     let directionWarningLanes = [];
-    let collectorIlluminated = false;
     let illuminatedCollectorIndex = -1;
     let elapsed = 0;
     let previousFrame = 0;
@@ -228,7 +227,6 @@ if (
     let tutorialSawAlignment = false;
     let tutorialPressureTimer = 0;
     let tutorialHazardStart = 0;
-    let levelOneCompletedThisSession = false;
     let victoryShown = false;
     let finalVictoryShown = false;
     let gameOverReason = "pressure";
@@ -655,7 +653,6 @@ if (
         mirror,
         collector,
         collectors,
-        collectorMovingRight: Math.cos(elapsed * 0.55 * speed) >= 0,
         collectorDirections: activeLevel === 2
           ? [upperDirection, lowerDirection]
           : [Math.cos(elapsed * 0.55 * speed) >= 0],
@@ -1105,6 +1102,7 @@ if (
     const updateLevelPresentation = () => {
       const levelTwo = activeLevel === 2;
       levelNumber.textContent = String(activeLevel);
+      timerDisplay.setAttribute("aria-label", `Level ${activeLevel} time remaining`);
       levelObjectiveLabel.textContent = `Level ${activeLevel} objective`;
       levelObjectiveTitle.textContent = levelTwo
         ? "Illuminate both moving collectors"
@@ -1259,7 +1257,6 @@ if (
     const showLevelComplete = () => {
       if (victoryShown || gameOver || activeLevel !== 1) return;
       victoryShown = true;
-      levelOneCompletedThisSession = true;
       levelTwoUnlocked = true;
       levelOneTutorialCompleted = true;
       stopAnimation();
@@ -1283,7 +1280,6 @@ if (
         : stars === 2
           ? "A bright performance"
           : "A promising first light";
-      levelTwoNote.hidden = true;
       levelTwoMenuButton.hidden = false;
       scoreValue.textContent = String(score);
       highScoreValue.textContent = String(highScore);
@@ -1377,7 +1373,6 @@ if (
           }
           playEffect("collector");
         }
-        collectorIlluminated = scene.aligned;
         illuminatedCollectorIndex = alignedIndex;
         if (tutorialActive && tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
         const difficultyMultiplier = getDifficultyProfile().pressureMultiplier;
@@ -1480,7 +1475,6 @@ if (
       lastCollectorDirections = [null, null];
       directionWarningUntil = 0;
       directionWarningLanes = [];
-      collectorIlluminated = false;
       illuminatedCollectorIndex = -1;
       elapsed = 0;
       previousFrame = 0;
@@ -1513,7 +1507,6 @@ if (
       canvas.classList.remove("mirror-dragging");
       collectorDirectionWarning.hidden = true;
       levelTwoMenuButton.hidden = !levelTwoUnlocked;
-      levelTwoNote.hidden = true;
       updateLevelPresentation();
       if (tutorialActive) renderTutorialStep();
       const scene = paint();
