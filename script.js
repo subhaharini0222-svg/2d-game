@@ -21,6 +21,7 @@ const restartLevelButton = document.querySelector("#restart-level");
 const pauseMainMenuButton = document.querySelector("#pause-main-menu");
 const rotateLeftButton = document.querySelector("#rotate-left");
 const rotateRightButton = document.querySelector("#rotate-right");
+const switchMirrorButton = document.querySelector("#switch-mirror");
 const pressureMeter = document.querySelector("#pressure-meter");
 const pressureFill = document.querySelector("#pressure-fill");
 const pressureValue = document.querySelector("#pressure-value");
@@ -39,6 +40,7 @@ const collectorNotification = document.querySelector("#collector-notification");
 const canvasFrame = document.querySelector(".canvas-frame");
 const mirrorAngleLabel = document.querySelector("#mirror-angle");
 const mirrorDirection = document.querySelector("#mirror-direction");
+const activeMirrorLabel = document.querySelector("#active-mirror-label");
 const sunlightStatus = document.querySelector("#sunlight-status");
 const sunlightStatusText = document.querySelector("#sunlight-status-text");
 const pressureWidget = document.querySelector(".pressure-widget");
@@ -129,6 +131,7 @@ if (
   pauseMainMenuButton instanceof HTMLButtonElement &&
   rotateLeftButton instanceof HTMLButtonElement &&
   rotateRightButton instanceof HTMLButtonElement &&
+  switchMirrorButton instanceof HTMLButtonElement &&
   pressureMeter instanceof HTMLElement &&
   pressureFill instanceof HTMLElement &&
   pressureValue instanceof HTMLElement &&
@@ -147,6 +150,7 @@ if (
   canvasFrame instanceof HTMLElement &&
   mirrorAngleLabel instanceof HTMLElement &&
   mirrorDirection instanceof HTMLElement &&
+  activeMirrorLabel instanceof HTMLElement &&
   sunlightStatus instanceof HTMLElement &&
   sunlightStatusText instanceof HTMLElement &&
   pressureWidget instanceof HTMLElement &&
@@ -227,6 +231,9 @@ if (
     const mirrorStep = 0.025;
     let mirrorOffset = 0;
     let targetMirrorOffset = 0;
+    let mirrorOffsets = [0, 0];
+    let targetMirrorOffsets = [0, 0];
+    let activeMirrorIndex = 0;
     let pressure = 20;
     let score = 0;
     let highScore = 0;
@@ -235,7 +242,6 @@ if (
     let levelOnePlayTime = 0;
     let activeLevel = 1;
     let levelTwoUnlocked = false;
-    let levelTwoSetupMode = false;
     let levelOneTutorialCompleted = false;
     let levelTwoProgressByLane = [0, 0];
     let levelOneFinalScore = 0;
@@ -243,9 +249,8 @@ if (
     let lastCollectorDirections = [null, null];
     let directionWarningUntil = 0;
     let directionWarningLanes = [];
-    let illuminatedCollectorIndex = -1;
-    let collectorSuccessAt = -Infinity;
-    let collectorSuccessIndex = -1;
+    let illuminatedCollectorIndices = [];
+    let collectorSuccessAt = [-Infinity, -Infinity];
     let collectorNotificationUntil = -Infinity;
     let elapsed = 0;
     let previousFrame = 0;
@@ -678,7 +683,6 @@ if (
 
     const getScene = (width, height) => {
       const sun = { x: width * 0.25, y: height * 0.15 };
-      const mirror = { x: width * 0.47, y: height * 0.59 };
       const progression = getLevelOneDifficulty();
       const speed = getDifficultyProfile().collectorSpeedMultiplier
         * (activeLevel === 1 ? progression.speed : 1)
@@ -747,62 +751,62 @@ if (
           lane: "single",
         }];
       const collector = collectors[0];
-      const incomingAngle = Math.atan2(mirror.y - sun.y, mirror.x - sun.x);
-      const targetReference = {
-        x: width * 0.76,
-        y: height * (activeLevel === 2 ? 0.37 : 0.53),
-      };
-      const targetAngle = Math.atan2(
-        targetReference.y - mirror.y,
-        targetReference.x - mirror.x,
-      );
-      const baseMirrorAngle = (incomingAngle + targetAngle) / 2;
-      const mirrorAngle = baseMirrorAngle + mirrorOffset;
-      const reflectedAngle = 2 * mirrorAngle - incomingAngle;
-      const directionX = Math.cos(reflectedAngle);
-      const directionY = Math.sin(reflectedAngle);
       const spills = getInkSpills(width, height);
-      let blockingSpill = null;
-      let blockingDistance = 1;
-      const boundaryX = directionX >= 0 ? width * 1.03 : -width * 0.03;
-      const boundaryY = directionY >= 0 ? height * 1.03 : -height * 0.03;
-      const boundaryScale = Math.abs(directionX) > 0.001
-        ? (boundaryX - mirror.x) / directionX
-        : (boundaryY - mirror.y) / directionY;
-      const targetLineEnd = {
-        x: mirror.x + directionX * boundaryScale,
-        y: mirror.y + directionY * boundaryScale,
-      };
+      const mirrors = activeLevel === 2
+        ? [
+          { x: width * 0.43, y: height * 0.49, lane: "upper" },
+          { x: width * 0.57, y: height * 0.70, lane: "lower" },
+        ]
+        : [{ x: width * 0.47, y: height * 0.59, lane: "single" }];
 
-      if (
-        tutorialActive
-        && tutorialStep === 3
-        && tutorialSpillPosition === null
-        && spills[0]
-        && spills[0].opacity > 0.01
-      ) {
-        const distanceToCollector = Math.hypot(collector.x - mirror.x, collector.y - mirror.y);
-        const beamLength = Math.hypot(targetLineEnd.x - mirror.x, targetLineEnd.y - mirror.y);
-        const spillDistance = Math.min(distanceToCollector * 0.55, beamLength * 0.75);
-        tutorialSpillPosition = {
-          x: (mirror.x + directionX * spillDistance) / width,
-          y: (mirror.y + directionY * spillDistance) / height,
+      const makeBeamState = (mirror, mirrorIndex, target) => {
+        const incomingAngle = Math.atan2(mirror.y - sun.y, mirror.x - sun.x);
+        const targetAngle = Math.atan2(target.y - mirror.y, target.x - mirror.x);
+        const baseMirrorAngle = (incomingAngle + targetAngle) / 2;
+        const offset = activeLevel === 2 ? mirrorOffsets[mirrorIndex] : mirrorOffset;
+        const mirrorAngle = baseMirrorAngle + offset;
+        const reflectedAngle = 2 * mirrorAngle - incomingAngle;
+        const directionX = Math.cos(reflectedAngle);
+        const directionY = Math.sin(reflectedAngle);
+        const boundaryX = directionX >= 0 ? width * 1.03 : -width * 0.03;
+        const boundaryY = directionY >= 0 ? height * 1.03 : -height * 0.03;
+        const boundaryScale = Math.abs(directionX) > 0.001
+          ? (boundaryX - mirror.x) / directionX
+          : (boundaryY - mirror.y) / directionY;
+        const targetLineEnd = {
+          x: mirror.x + directionX * boundaryScale,
+          y: mirror.y + directionY * boundaryScale,
         };
-        spills[0].x = tutorialSpillPosition.x * width;
-        spills[0].y = tutorialSpillPosition.y * height;
-      }
+        let blockingSpill = null;
+        let blockingDistance = 1;
 
-      spills.forEach((spill) => {
-        if (spill.opacity < 0.65) return;
-        const distance = segmentEllipseIntersection(mirror, targetLineEnd, spill);
-        if (distance !== null && distance < blockingDistance) {
-          blockingSpill = spill;
-          blockingDistance = distance;
+        if (
+          tutorialActive
+          && tutorialStep === 3
+          && tutorialSpillPosition === null
+          && spills[0]
+          && spills[0].opacity > 0.01
+        ) {
+          const distanceToCollector = Math.hypot(target.x - mirror.x, target.y - mirror.y);
+          const beamLength = Math.hypot(targetLineEnd.x - mirror.x, targetLineEnd.y - mirror.y);
+          const spillDistance = Math.min(distanceToCollector * 0.55, beamLength * 0.75);
+          tutorialSpillPosition = {
+            x: (mirror.x + directionX * spillDistance) / width,
+            y: (mirror.y + directionY * spillDistance) / height,
+          };
+          spills[0].x = tutorialSpillPosition.x * width;
+          spills[0].y = tutorialSpillPosition.y * height;
         }
-      });
 
-      const beamBlocked = blockingSpill !== null;
-      const hitCollectorIndex = beamBlocked ? -1 : collectors.findIndex((target) => {
+        spills.forEach((spill) => {
+          if (spill.opacity < 0.65) return;
+          const distance = segmentEllipseIntersection(mirror, targetLineEnd, spill);
+          if (distance !== null && distance < blockingDistance) {
+            blockingSpill = spill;
+            blockingDistance = distance;
+          }
+        });
+
         const deltaX = target.x - mirror.x;
         const deltaY = target.y - mirror.y;
         const distanceAlongRay = deltaX * directionX + deltaY * directionY;
@@ -810,13 +814,39 @@ if (
         const alignmentRadius = activeLevel === 1
           ? collectorRadius * progression.alignmentTolerance + height * 0.012
           : collectorRadius + height * 0.012;
-        return distanceAlongRay > 0
+        const aligned = blockingSpill === null
+          && distanceAlongRay > 0
           && distanceFromRay <= alignmentRadius;
-      });
+
+        return {
+          mirror,
+          baseMirrorAngle,
+          mirrorAngle,
+          reflectedAngle,
+          aligned,
+          blockingSpill,
+          beamEnd: blockingSpill
+            ? {
+              x: mirror.x + (targetLineEnd.x - mirror.x) * blockingDistance,
+              y: mirror.y + (targetLineEnd.y - mirror.y) * blockingDistance,
+            }
+            : targetLineEnd,
+        };
+      };
+
+      const beamStates = activeLevel === 2
+        ? mirrors.map((mirror, index) => makeBeamState(mirror, index, collectors[index]))
+        : [makeBeamState(mirrors[0], 0, collector)];
+      const alignedCollectorIndices = activeLevel === 2
+        ? beamStates.flatMap((beam, index) => beam.aligned ? [index] : [])
+        : beamStates[0].aligned ? [0] : [];
+      const activeBeam = beamStates[activeMirrorIndex] || beamStates[0];
 
       return {
         sun,
-        mirror,
+        mirror: activeBeam.mirror,
+        mirrors,
+        beamStates,
         collector,
         collectors,
         collectorRadius,
@@ -831,24 +861,17 @@ if (
           ? [upperDirection, lowerDirection]
           : [levelOneVelocity >= 0],
         spills,
-        beamBlocked,
-        blockingSpill,
-        baseMirrorAngle,
-        mirrorAngle,
-        reflectedAngle,
-        alignedCollectorIndex: hitCollectorIndex,
-        aligned: hitCollectorIndex >= 0,
-        collectorSuccessIndex,
-        collectorSuccessAge: elapsed - collectorSuccessAt,
-        beamEnd: beamBlocked
-          ? {
-            x: mirror.x + (targetLineEnd.x - mirror.x) * blockingDistance,
-            y: mirror.y + (targetLineEnd.y - mirror.y) * blockingDistance,
-          }
-          : {
-            x: targetLineEnd.x,
-            y: targetLineEnd.y,
-          },
+        beamBlocked: beamStates.some((beam) => beam.blockingSpill !== null),
+        blockingSpill: activeBeam.blockingSpill,
+        baseMirrorAngle: activeBeam.baseMirrorAngle,
+        mirrorAngle: activeBeam.mirrorAngle,
+        reflectedAngle: activeBeam.reflectedAngle,
+        alignedCollectorIndices,
+        alignedCollectorIndex: alignedCollectorIndices.includes(activeMirrorIndex)
+          ? activeMirrorIndex
+          : alignedCollectorIndices[0] ?? -1,
+        aligned: alignedCollectorIndices.length > 0,
+        beamEnd: activeBeam.beamEnd,
       };
     };
 
@@ -966,8 +989,8 @@ if (
 
     const drawLevelTwoMounts = (width, height) => {
       const mounts = [
-        { x: width * 0.61, y: height * 0.45, rotation: -0.18 },
-        { x: width * 0.84, y: height * 0.73, rotation: 0.22 },
+        { x: width * 0.43, y: height * 0.49, rotation: -0.18 },
+        { x: width * 0.57, y: height * 0.70, rotation: 0.22 },
       ];
 
       mounts.forEach((mount) => {
@@ -999,6 +1022,80 @@ if (
         context.stroke();
         context.restore();
       });
+    };
+
+    const drawMirrorAssembly = (width, height, mirror, beam, index, active, aligned) => {
+      context.beginPath();
+      context.arc(mirror.x, mirror.y, height * (active ? 0.058 : 0.052), 0, Math.PI * 2);
+      context.fillStyle = active ? "#c49b60" : "#b58b50";
+      context.fill();
+      context.strokeStyle = active ? "#4d3724" : "#60452b";
+      context.lineWidth = active ? 3 : 2;
+      context.stroke();
+      context.beginPath();
+      context.arc(mirror.x, mirror.y, height * 0.035, 0, Math.PI * 2);
+      context.fillStyle = "#ecd7a8";
+      context.fill();
+      context.stroke();
+
+      const mirrorLength = Math.min(width * 0.16, height * 0.34);
+      const mirrorDx = Math.cos(beam.mirrorAngle) * mirrorLength / 2;
+      const mirrorDy = Math.sin(beam.mirrorAngle) * mirrorLength / 2;
+      context.save();
+      context.shadowColor = aligned ? "#fff1a7" : "rgba(76, 57, 36, 0.35)";
+      context.shadowBlur = aligned ? 13 : 4;
+      strokeLine(
+        mirror.x - mirrorDx,
+        mirror.y - mirrorDy,
+        mirror.x + mirrorDx,
+        mirror.y + mirrorDy,
+        active ? "#493424" : "#58422e",
+        Math.max(12, height * 0.038),
+      );
+      context.restore();
+      strokeLine(
+        mirror.x - mirrorDx,
+        mirror.y - mirrorDy,
+        mirror.x + mirrorDx,
+        mirror.y + mirrorDy,
+        aligned ? "#fff8d4" : "#c8e1df",
+        Math.max(5, height * 0.016),
+      );
+      strokeLine(
+        mirror.x - mirrorDx * 0.78,
+        mirror.y - mirrorDy * 0.78 - 2,
+        mirror.x + mirrorDx * 0.78,
+        mirror.y + mirrorDy * 0.78 - 2,
+        "rgba(255, 255, 255, 0.72)",
+        1.5,
+      );
+
+      const arrowLength = Math.max(15, height * 0.045);
+      const arrowStart = {
+        x: mirror.x + Math.cos(beam.reflectedAngle) * height * 0.07,
+        y: mirror.y + Math.sin(beam.reflectedAngle) * height * 0.07,
+      };
+      const arrowTip = {
+        x: arrowStart.x + Math.cos(beam.reflectedAngle) * arrowLength,
+        y: arrowStart.y + Math.sin(beam.reflectedAngle) * arrowLength,
+      };
+      strokeLine(arrowStart.x, arrowStart.y, arrowTip.x, arrowTip.y, "#58422e", 3);
+      for (const wingAngle of [-0.65, 0.65]) {
+        strokeLine(
+          arrowTip.x,
+          arrowTip.y,
+          arrowTip.x - Math.cos(beam.reflectedAngle + wingAngle) * arrowLength * 0.42,
+          arrowTip.y - Math.sin(beam.reflectedAngle + wingAngle) * arrowLength * 0.42,
+          "#58422e",
+          3,
+        );
+      }
+
+      context.fillStyle = active ? "#56391f" : "#735638";
+      context.font = `700 ${Math.max(9, height * 0.025)}px "Trebuchet MS", Arial, sans-serif`;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(`M${index + 1}`, mirror.x, mirror.y + height * 0.085);
     };
 
     const drawInkSpill = (spill, phase, blocking = false) => {
@@ -1134,12 +1231,15 @@ if (
       const sunRadius = Math.min(width * 0.038, height * 0.085);
       drawSun(scene.sun, sunRadius, phase);
 
-      drawBeam(scene.sun, scene.mirror, phase, alignment);
-      drawBeam(scene.mirror, scene.beamEnd, phase + 0.7, alignment);
+      scene.beamStates.forEach((beam, index) => {
+        const beamAligned = beam.aligned;
+        drawBeam(scene.sun, beam.mirror, phase + index * 0.35, beamAligned);
+        drawBeam(beam.mirror, beam.beamEnd, phase + 0.7 + index * 0.35, beamAligned);
+      });
       scene.spills.forEach((spill) => drawInkSpill(
         spill,
         phase,
-        scene.blockingSpill === spill,
+        scene.beamStates.some((beam) => beam.blockingSpill === spill),
       ));
 
       const groundY = height * 0.84;
@@ -1154,9 +1254,11 @@ if (
       context.strokeStyle = "#684a2c";
       context.lineWidth = Math.max(3, height * 0.018);
       context.lineCap = "round";
-      strokeLine(machineX - baseWidth * 0.3, groundY, scene.mirror.x - width * 0.035, scene.mirror.y + height * 0.04, "#74502e", Math.max(4, height * 0.025));
-      strokeLine(machineX + baseWidth * 0.3, groundY, scene.mirror.x + width * 0.035, scene.mirror.y + height * 0.04, "#74502e", Math.max(4, height * 0.025));
-      strokeLine(machineX, groundY - height * 0.015, scene.mirror.x, scene.mirror.y + height * 0.035, "#543b27", Math.max(5, height * 0.03));
+      scene.mirrors.forEach((mirror) => {
+        strokeLine(machineX - baseWidth * 0.3, groundY, mirror.x - width * 0.035, mirror.y + height * 0.04, "#74502e", Math.max(4, height * 0.025));
+        strokeLine(machineX + baseWidth * 0.3, groundY, mirror.x + width * 0.035, mirror.y + height * 0.04, "#74502e", Math.max(4, height * 0.025));
+        strokeLine(machineX, groundY - height * 0.015, mirror.x, mirror.y + height * 0.035, "#543b27", Math.max(5, height * 0.03));
+      });
 
       const baseGradient = context.createLinearGradient(machineX, groundY - height * 0.035, machineX, groundY + height * 0.02);
       baseGradient.addColorStop(0, "#bd9558");
@@ -1178,72 +1280,17 @@ if (
       drawGear(machineX + baseWidth * 0.31, groundY - height * 0.065, gearRadius * 0.78, -phase * 0.4);
       if (activeLevel === 2) drawLevelTwoMounts(width, height);
 
-      context.beginPath();
-      context.arc(scene.mirror.x, scene.mirror.y, height * 0.052, 0, Math.PI * 2);
-      context.fillStyle = "#b58b50";
-      context.fill();
-      context.strokeStyle = "#60452b";
-      context.lineWidth = 2;
-      context.stroke();
-      context.beginPath();
-      context.arc(scene.mirror.x, scene.mirror.y, height * 0.035, 0, Math.PI * 2);
-      context.fillStyle = "#ecd7a8";
-      context.fill();
-      context.stroke();
-
-      const mirrorLength = Math.min(width * 0.16, height * 0.34);
-      const mirrorDx = Math.cos(scene.mirrorAngle) * mirrorLength / 2;
-      const mirrorDy = Math.sin(scene.mirrorAngle) * mirrorLength / 2;
-      context.save();
-      context.shadowColor = alignment ? "#fff1a7" : "rgba(76, 57, 36, 0.35)";
-      context.shadowBlur = alignment ? 13 : 4;
-      strokeLine(
-        scene.mirror.x - mirrorDx,
-        scene.mirror.y - mirrorDy,
-        scene.mirror.x + mirrorDx,
-        scene.mirror.y + mirrorDy,
-        "#58422e",
-        Math.max(12, height * 0.038),
-      );
-      context.restore();
-      strokeLine(
-        scene.mirror.x - mirrorDx,
-        scene.mirror.y - mirrorDy,
-        scene.mirror.x + mirrorDx,
-        scene.mirror.y + mirrorDy,
-        alignment ? "#fff8d4" : "#c8e1df",
-        Math.max(5, height * 0.016),
-      );
-      strokeLine(
-        scene.mirror.x - mirrorDx * 0.78,
-        scene.mirror.y - mirrorDy * 0.78 - 2,
-        scene.mirror.x + mirrorDx * 0.78,
-        scene.mirror.y + mirrorDy * 0.78 - 2,
-        "rgba(255, 255, 255, 0.72)",
-        1.5,
-      );
-
-      const arrowLength = Math.max(15, height * 0.045);
-      const arrowAngle = scene.reflectedAngle;
-      const arrowStart = {
-        x: scene.mirror.x + Math.cos(arrowAngle) * height * 0.07,
-        y: scene.mirror.y + Math.sin(arrowAngle) * height * 0.07,
-      };
-      const arrowTip = {
-        x: arrowStart.x + Math.cos(arrowAngle) * arrowLength,
-        y: arrowStart.y + Math.sin(arrowAngle) * arrowLength,
-      };
-      strokeLine(arrowStart.x, arrowStart.y, arrowTip.x, arrowTip.y, "#58422e", 3);
-      for (const wingAngle of [-0.65, 0.65]) {
-        strokeLine(
-          arrowTip.x,
-          arrowTip.y,
-          arrowTip.x - Math.cos(arrowAngle + wingAngle) * arrowLength * 0.42,
-          arrowTip.y - Math.sin(arrowAngle + wingAngle) * arrowLength * 0.42,
-          "#58422e",
-          3,
+      scene.beamStates.forEach((beam, index) => {
+        drawMirrorAssembly(
+          width,
+          height,
+          beam.mirror,
+          beam,
+          index,
+          activeLevel === 1 || index === activeMirrorIndex,
+          beam.aligned,
         );
-      }
+      });
 
       const targetRadius = scene.collectorRadius;
       if (scene.collectors.length > 1) {
@@ -1289,7 +1336,7 @@ if (
       }
 
       scene.collectors.forEach((target, targetIndex) => {
-        const targetAligned = alignment && scene.alignedCollectorIndex === targetIndex;
+        const targetAligned = scene.alignedCollectorIndices.includes(targetIndex);
         context.save();
         context.translate(target.x, target.y);
         context.rotate(shouldReduceMotion() ? 0 : Math.sin(phase * 0.2 + targetIndex) * 0.02);
@@ -1336,11 +1383,11 @@ if (
           context.fill();
         }
         if (
-          scene.collectorSuccessIndex === targetIndex
-          && scene.collectorSuccessAge >= 0
-          && scene.collectorSuccessAge < 0.8
+          collectorSuccessAt[targetIndex] >= 0
+          && elapsed - collectorSuccessAt[targetIndex] >= 0
+          && elapsed - collectorSuccessAt[targetIndex] < 0.8
         ) {
-          const progress = scene.collectorSuccessAge / 0.8;
+          const progress = (elapsed - collectorSuccessAt[targetIndex]) / 0.8;
           context.globalAlpha = 1 - progress;
           context.strokeStyle = "#fff1a8";
           context.lineWidth = Math.max(1.5, targetRadius * 0.07 * (1 - progress));
@@ -1401,6 +1448,12 @@ if (
       const degrees = Math.round(scene.mirrorAngle * 180 / Math.PI);
       mirrorAngleLabel.textContent = `${degrees >= 0 ? "+" : ""}${degrees}°`;
       mirrorDirection.style.transform = `rotate(${scene.reflectedAngle * 180 / Math.PI}deg)`;
+      const mirrorName = activeLevel === 2
+        ? activeMirrorIndex === 0 ? "Upper" : "Lower"
+        : "Single";
+      activeMirrorLabel.textContent = `Active: ${mirrorName} Mirror`;
+      switchMirrorButton.hidden = activeLevel !== 2;
+      switchMirrorButton.textContent = `Switch to ${activeMirrorIndex === 0 ? "Lower" : "Upper"} Mirror`;
     };
 
     const formatTime = (seconds) => {
@@ -1412,27 +1465,22 @@ if (
 
     const updateLevelTwoProgress = (scene = null) => {
       const total = levelTwoProgressByLane.filter((value) => value > 0).length;
-      const setupReady = levelTwoSetupMode;
-      levelTwoProgressFill.style.transform = `scaleX(${setupReady ? 1 : total / levelTwoAlignmentGoal})`;
-      levelTwoProgress.setAttribute("aria-valuenow", String(setupReady ? levelTwoAlignmentGoal : total));
-      levelTwoProgressLabel.textContent = setupReady ? "2 lanes ready" : `${total} / ${levelTwoAlignmentGoal}`;
+      levelTwoProgressFill.style.transform = `scaleX(${total / levelTwoAlignmentGoal})`;
+      levelTwoProgress.setAttribute("aria-valuenow", String(total));
+      levelTwoProgressLabel.textContent = `${total} / ${levelTwoAlignmentGoal}`;
       const updateTargetStatus = (element, lane, index) => {
         const charged = levelTwoProgressByLane[index] > 0;
-        const illuminated = scene && scene.alignedCollectorIndex === index;
-        element.classList.toggle("active", !setupReady && Boolean(illuminated));
-        element.classList.toggle("complete", setupReady || (!illuminated && charged));
-        element.classList.toggle("pending", !setupReady && !illuminated && !charged);
-        element.textContent = setupReady
-          ? `${lane} collector: Lane ready`
-          : `${lane} collector: ${illuminated ? "Illuminated now" : charged ? "Charged" : "Awaiting sunlight"}`;
+        const illuminated = scene && scene.alignedCollectorIndices.includes(index);
+        element.classList.toggle("active", Boolean(illuminated));
+        element.classList.toggle("complete", !illuminated && charged);
+        element.classList.toggle("pending", !illuminated && !charged);
+        element.textContent = `${lane} collector: ${illuminated ? "Illuminated now" : charged ? "Charged" : "Awaiting sunlight"}`;
       };
       updateTargetStatus(levelTwoUpperStatus, "Upper", 0);
       updateTargetStatus(levelTwoLowerStatus, "Lower", 1);
-      levelTwoLaneStatus.textContent = setupReady
-        ? "Environment preview · Dual-target gameplay is not active yet."
-        : total === levelTwoAlignmentGoal
-          ? "Dual-target objective complete!"
-          : "Illuminate each moving collector once.";
+      levelTwoLaneStatus.textContent = total === levelTwoAlignmentGoal
+        ? "Dual-target objective complete!"
+        : "Illuminate each moving collector once.";
     };
 
     const updateLevelPresentation = () => {
@@ -1441,14 +1489,13 @@ if (
       timerDisplay.setAttribute("aria-label", `Level ${activeLevel} time remaining`);
       levelObjectiveLabel.textContent = `Level ${activeLevel} objective`;
       levelObjectiveTitle.textContent = levelTwo
-        ? levelTwoSetupMode
-          ? "Prepare both collector lanes"
-          : "Illuminate both moving collectors"
+        ? "Illuminate both moving collectors"
         : "Illuminate the Moving Collector";
       collectorMotionLabel.textContent = levelTwo ? "Independent lanes" : "Moving target";
       levelTwoProgressContainer.hidden = !levelTwo;
       tutorialPanel.hidden = levelTwo || !tutorialActive && !tutorialCompletePending;
       levelOneDifficulty.hidden = levelTwo || tutorialActive || tutorialCompletePending;
+      switchMirrorButton.hidden = !levelTwo;
       if (difficultyIndicator instanceof HTMLElement) {
         difficultyIndicator.textContent = difficulty === "challenging"
           ? "Challenging"
@@ -1457,16 +1504,12 @@ if (
             : "Standard";
       }
       if (gameTitle instanceof HTMLElement) {
-        gameTitle.textContent = levelTwo
-          ? levelTwoSetupMode
-            ? "Level 2 – Twin-Lane Studio"
-            : "Level 2 – Dual Target Challenge"
-          : "Guide the sunlight";
+        gameTitle.textContent = levelTwo ? "Level 2 – Dual Target Challenge" : "Guide the sunlight";
       }
       canvas.setAttribute(
         "aria-label",
         levelTwo
-          ? "Level 2 twin-lane studio preview. Use the arrow keys or drag the sun mirror to study both collector lanes."
+          ? "Level 2 dual target challenge. Use the arrow keys or drag a sun mirror to illuminate both collector lanes."
           : "Level 1 heliostat workshop. Use the arrow keys or drag the sun mirror to aim the moving light beam at the collector.",
       );
       updateLevelTwoProgress();
@@ -1489,18 +1532,18 @@ if (
       if (pressureWarning.textContent !== pressureWarningText) {
         pressureWarning.textContent = pressureWarningText;
       }
-      pressureWarning.hidden = state === "safe" || levelTwoSetupMode;
+      pressureWarning.hidden = state === "safe";
       collectorMotionArrow.textContent = scene.collectorDirections[0] ? "→" : "←";
-      if (!levelTwoSetupMode) saveHighScore(score);
-      const scoreText = levelTwoSetupMode ? "—" : String(score);
+      saveHighScore(score);
+      const scoreText = String(score);
       if (scoreValue.textContent !== scoreText) scoreValue.textContent = scoreText;
       const highScoreText = String(highScore);
       if (highScoreValue.textContent !== highScoreText) highScoreValue.textContent = highScoreText;
-      const alignmentText = levelTwoSetupMode ? "2" : String(alignmentCount);
+      const alignmentText = String(alignmentCount);
       if (alignmentCountValue.textContent !== alignmentText) alignmentCountValue.textContent = alignmentText;
-      const timeText = levelTwoSetupMode ? "SETUP" : formatTime(remainingTime);
+      const timeText = formatTime(remainingTime);
       if (remainingTimeValue.textContent !== timeText) remainingTimeValue.textContent = timeText;
-      const lowTime = !levelTwoSetupMode && remainingTime <= 20;
+      const lowTime = remainingTime <= 20;
       timerDisplay.classList.toggle("is-low-time", lowTime);
       lowTimeWarning.hidden = !lowTime;
       const difficultyIndex = getLevelOneDifficultyIndex();
@@ -1523,9 +1566,7 @@ if (
       }
       const statusText = scene.aligned
         ? activeLevel === 2
-          ? levelTwoSetupMode
-            ? `Preview · ${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} lane illuminated`
-            : `Sunlight ON · ${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} Collector Illuminated!`
+          ? `Sunlight ON · ${scene.alignedCollectorIndices.map((index) => index === 0 ? "Upper" : "Lower").join(" & ")} Collector${scene.alignedCollectorIndices.length > 1 ? "s" : ""} Illuminated!`
           : "Sunlight ON · Collector Illuminated!"
         : scene.beamBlocked
           ? "Sunlight OFF · Ink spill blocks the collector path!"
@@ -1772,15 +1813,20 @@ if (
       if (activeLevel === 1 && !tutorialActive) levelOnePlayTime += delta;
       const easing = shouldReduceMotion() ? 1 : 1 - Math.exp(-16 * delta);
       mirrorOffset += (targetMirrorOffset - mirrorOffset) * easing;
-      if (!tutorialActive && !levelTwoSetupMode) remainingTime = Math.max(0, remainingTime - delta);
+      mirrorOffsets = mirrorOffsets.map((offset, index) => (
+        offset + (targetMirrorOffsets[index] - offset) * easing
+      ));
+      if (!tutorialActive) remainingTime = Math.max(0, remainingTime - delta);
 
       const scene = paint();
       if (scene) {
-        const alignedIndex = scene.aligned ? scene.alignedCollectorIndex : -1;
-        if (alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
-          collectorSuccessAt = elapsed;
-          collectorSuccessIndex = alignedIndex;
-          if (!tutorialActive && !levelTwoSetupMode && !gameOver && !victoryShown) {
+        const alignedIndices = scene.alignedCollectorIndices;
+        const newlyAlignedIndices = alignedIndices.filter(
+          (index) => !illuminatedCollectorIndices.includes(index),
+        );
+        newlyAlignedIndices.forEach((alignedIndex) => {
+          collectorSuccessAt[alignedIndex] = elapsed;
+          if (!tutorialActive && !gameOver && !victoryShown) {
             const alignmentBonus = activeLevel === 1 ? 5 : 0;
             score += 10 + alignmentBonus;
             alignmentCount += 1;
@@ -1807,34 +1853,36 @@ if (
             }
             playEffect("collector");
           }
-        }
-        illuminatedCollectorIndex = alignedIndex;
+        });
+        illuminatedCollectorIndices = alignedIndices;
         if (tutorialActive && tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
-        if ((!tutorialActive || tutorialStep >= 2) && !levelTwoSetupMode) {
+        if (!tutorialActive || tutorialStep >= 2) {
           const difficultyMultiplier = getDifficultyProfile().pressureMultiplier;
           const incorrectRate = (activeLevel === 2 ? 5.2 : 4.5) * difficultyMultiplier;
-          const coolingRate = (activeLevel === 2 ? 8.5 : 8) * difficultyMultiplier;
+          const coolingRate = activeLevel === 2
+            ? (8.5 + Math.max(0, alignedIndices.length - 1) * 3) * difficultyMultiplier
+            : 8 * difficultyMultiplier;
           const pressureLimit = tutorialActive ? 78 : 100;
           pressure = Math.max(0, Math.min(
             pressureLimit,
-            pressure + (scene.aligned ? -coolingRate : incorrectRate) * delta,
+            pressure + (alignedIndices.length > 0 ? -coolingRate : incorrectRate) * delta,
           ));
         }
         updateDirectionWarnings(scene);
         updateHud(scene);
         updateTutorial(scene);
         if (tutorialCompletePending) return;
-        if (!tutorialActive && !levelTwoSetupMode && pressure >= 100) {
+        if (!tutorialActive && pressure >= 100) {
           gameOverReason = "pressure";
           endGame();
           return;
         }
-        if (!tutorialActive && !levelTwoSetupMode && remainingTime <= 0) {
+        if (!tutorialActive && remainingTime <= 0) {
           gameOverReason = "time";
           endGame();
           return;
         }
-        if (!levelTwoSetupMode && activeLevel === 2 && levelTwoProgressByLane.every((value) => value > 0)) {
+        if (activeLevel === 2 && levelTwoProgressByLane.every((value) => value > 0)) {
           showLevelTwoComplete();
           return;
         }
@@ -1864,15 +1912,26 @@ if (
 
     const rotateMirror = (direction) => {
       if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending) return;
+      const currentOffset = activeLevel === 2
+        ? targetMirrorOffsets[activeMirrorIndex]
+        : targetMirrorOffset;
       const nextOffset = Math.max(
         -maxMirrorOffset,
-        Math.min(maxMirrorOffset, targetMirrorOffset + direction * mirrorStep),
+        Math.min(maxMirrorOffset, currentOffset + direction * mirrorStep),
       );
-      if (nextOffset !== targetMirrorOffset) {
-        targetMirrorOffset = nextOffset;
+      if (nextOffset !== currentOffset) {
+        if (activeLevel === 2) targetMirrorOffsets[activeMirrorIndex] = nextOffset;
+        else targetMirrorOffset = nextOffset;
         if (tutorialActive) tutorialHasRotated = true;
         playEffect("mirror");
       }
+    };
+
+    const setActiveMirror = (index) => {
+      if (activeLevel !== 2 || index < 0 || index > 1) return;
+      activeMirrorIndex = index;
+      const scene = paint();
+      if (scene) updateHud(scene);
     };
 
     const setPaused = (nextPaused) => {
@@ -1907,19 +1966,17 @@ if (
         levelTwoFinalScore = 0;
       }
       activeLevel = level;
-      levelTwoSetupMode = activeLevel === 2;
       pressure = 20;
       score = 0;
       alignmentCount = 0;
       const profile = getDifficultyProfile();
-      remainingTime = activeLevel === 1 ? 120 : levelTwoSetupMode ? 0 : profile.levelTwoTime;
+      remainingTime = activeLevel === 1 ? 120 : profile.levelTwoTime;
       levelTwoProgressByLane = [0, 0];
       lastCollectorDirections = [null, null];
       directionWarningUntil = 0;
       directionWarningLanes = [];
-      illuminatedCollectorIndex = -1;
-      collectorSuccessAt = -Infinity;
-      collectorSuccessIndex = -1;
+      illuminatedCollectorIndices = [];
+      collectorSuccessAt = [-Infinity, -Infinity];
       collectorNotificationUntil = -Infinity;
       collectorNotification.hidden = true;
       collectorNotification.classList.remove("is-visible");
@@ -1938,6 +1995,9 @@ if (
       tutorialCompletePending = false;
       mirrorOffset = tutorialActive ? 0 : -0.12;
       targetMirrorOffset = mirrorOffset;
+      mirrorOffsets = [-0.12, 0.28];
+      targetMirrorOffsets = [-0.12, 0.28];
+      activeMirrorIndex = 0;
       tutorialStep = 0;
       tutorialHasRotated = false;
       tutorialSawBeamMiss = false;
@@ -2154,31 +2214,48 @@ if (
       const scene = getScene(bounds.width, bounds.height);
       const x = event.clientX - bounds.left;
       const y = event.clientY - bounds.top;
-      const distance = Math.hypot(x - scene.mirror.x, y - scene.mirror.y);
-
-      if (distance > Math.min(bounds.height * 0.21, bounds.width * 0.1)) return null;
-      return { scene, x, y };
+      const hitRadius = Math.min(bounds.height * 0.21, bounds.width * 0.1);
+      let nearestIndex = -1;
+      let nearestDistance = Infinity;
+      scene.mirrors.forEach((mirror, index) => {
+        const distance = Math.hypot(x - mirror.x, y - mirror.y);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
+        }
+      });
+      if (nearestIndex < 0 || nearestDistance > hitRadius) return null;
+      return { scene, x, y, index: nearestIndex };
     };
 
     const aimMirrorAtPointer = (event) => {
       const hit = getMirrorHit(event);
       if (!hit) return;
-      let pointerAngle = Math.atan2(hit.y - hit.scene.mirror.y, hit.x - hit.scene.mirror.x);
-      pointerAngle += Math.round((hit.scene.baseMirrorAngle - pointerAngle) / Math.PI) * Math.PI;
+      const mirror = hit.scene.mirrors[hit.index];
+      const beam = hit.scene.beamStates[hit.index];
+      let pointerAngle = Math.atan2(hit.y - mirror.y, hit.x - mirror.x);
+      pointerAngle += Math.round((beam.baseMirrorAngle - pointerAngle) / Math.PI) * Math.PI;
       const nextOffset = Math.max(
         -maxMirrorOffset,
-        Math.min(maxMirrorOffset, pointerAngle - hit.scene.baseMirrorAngle),
+        Math.min(maxMirrorOffset, pointerAngle - beam.baseMirrorAngle),
       );
-      if (Math.abs(nextOffset - targetMirrorOffset) > 0.006) {
-        targetMirrorOffset = nextOffset;
+      const currentOffset = activeLevel === 2
+        ? targetMirrorOffsets[hit.index]
+        : targetMirrorOffset;
+      if (Math.abs(nextOffset - currentOffset) > 0.006) {
+        if (activeLevel === 2) targetMirrorOffsets[hit.index] = nextOffset;
+        else targetMirrorOffset = nextOffset;
         if (tutorialActive) tutorialHasRotated = true;
         playEffect("mirror");
       }
     };
 
     canvas.addEventListener("pointerdown", (event) => {
-      if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending || event.button !== 0 || !getMirrorHit(event)) return;
+      if (gameScreen.hidden || paused || gameOver || victoryShown || tutorialCompletePending || event.button !== 0) return;
+      const hit = getMirrorHit(event);
+      if (!hit) return;
       event.preventDefault();
+      if (activeLevel === 2) setActiveMirror(hit.index);
       draggingMirror = true;
       canvas.classList.add("mirror-dragging");
       canvas.setPointerCapture(event.pointerId);
@@ -2230,6 +2307,9 @@ if (
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         rotateMirror(event.key === "ArrowLeft" ? -1 : 1);
+      } else if (activeLevel === 2 && event.key.toLowerCase() === "m") {
+        event.preventDefault();
+        setActiveMirror(activeMirrorIndex === 0 ? 1 : 0);
       }
     });
 
@@ -2258,6 +2338,10 @@ if (
         persistSettings();
       });
     }
+
+    switchMirrorButton.addEventListener("click", () => {
+      setActiveMirror(activeMirrorIndex === 0 ? 1 : 0);
+    });
 
     syncAudioButtons();
     levelTwoMenuButton.hidden = !levelTwoUnlocked;

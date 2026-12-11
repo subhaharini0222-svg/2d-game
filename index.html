@@ -46,14 +46,14 @@
             <header class="game-header">
               <p class="eyebrow">Level 2 · The twin-lane studio</p>
               <div class="title-ornament" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div>
-              <h2 id="level-two-intro-title" tabindex="-1">Two lanes.<br><span>One shared beam.</span></h2>
+              <h2 id="level-two-intro-title" tabindex="-1">Two lanes.<br><span>Two independent mirrors.</span></h2>
               <p class="tagline">The next parchment introduces a wider heliostat workshop.</p>
             </header>
 
             <div class="level-two-intro-grid">
               <section class="level-two-intro-card" aria-labelledby="level-two-objectives-title">
                 <p class="eyebrow">Objectives</p>
-                <h3 id="level-two-objectives-title">Prepare the twin collectors</h3>
+                <h3 id="level-two-objectives-title">Illuminate the twin collectors</h3>
                 <ul>
                   <li>Observe the upper and lower collector lanes.</li>
                   <li>Track two independent moving targets.</li>
@@ -63,7 +63,7 @@
               <section class="level-two-intro-card" aria-labelledby="level-two-dual-target-title">
                 <p class="eyebrow">Dual-target instructions</p>
                 <h3 id="level-two-dual-target-title">Aim across both lanes</h3>
-                <p>Rotate or drag the sun mirror to follow the reflected beam. In the completed challenge, each collector will need its own illumination; this Part 17 studio is an environment preview only.</p>
+                <p>Use the mirror switch, the M key, or select a mirror directly. Rotate or drag the active mirror until its reflected beam reaches the matching collector; illuminate both lanes to complete Level 2.</p>
               </section>
             </div>
 
@@ -94,7 +94,7 @@
                   </div>
                   <div class="level-two-progress-heading">
                     <span>Dual-target setup</span>
-                    <strong id="level-two-progress-label">2 lanes ready</strong>
+                    <strong id="level-two-progress-label">0 / 2</strong>
                   </div>
                   <div
                     class="level-two-progress-track"
@@ -230,11 +230,13 @@
                   <button class="rotate-button" id="rotate-left" type="button" aria-label="Rotate mirror counter-clockwise">−</button>
                   <button class="rotate-button" id="rotate-right" type="button" aria-label="Rotate mirror clockwise">+</button>
                   <span class="control-hint">← / → or drag the mirror</span>
+                  <button class="text-button mirror-switch" id="switch-mirror" type="button" hidden>Switch to Lower Mirror</button>
                 </div>
                 <div class="mirror-readout" aria-label="Mirror orientation">
                   <span>Angle</span>
                   <strong id="mirror-angle">+21°</strong>
                   <span id="mirror-direction" aria-hidden="true">➤</span>
+                  <span id="active-mirror-label">Active: Upper Mirror</span>
                 </div>
                 <button class="text-button" id="back-to-menu" type="button">Return to main menu</button>
               </div>
@@ -338,7 +340,7 @@
         <h2 id="instructions-title">How to Play</h2>
         <p>Use the <strong>−</strong> and <strong>+</strong> buttons, the left and right arrow keys, or click and drag the mirror around its pivot.</p>
         <p>Aim the moving beam at the collector on the right. Each successful alignment earns points once; Level 1 alignments include a one-time 5-point bonus. Break the beam before scoring again. Every 30 seconds in Level 1, the HUD warns before the collector speeds up, follows a trickier path, the aiming window narrows, and ink spills appear more often. Pressure falls while a collector is illuminated and rises while the beam misses. Keep it below the critical mark.</p>
-        <p>In Level 2, illuminate the upper and lower collectors separately to complete the dual-target challenge. Use the same mirror controls to switch between their lanes.</p>
+        <p>In Level 2, illuminate the upper and lower collectors separately to complete the dual-target challenge. Use the mirror switch button, press M, or select a mirror directly, then use the existing rotation controls to aim the active lane.</p>
         <button class="ink-button dialog-close" type="button">Back to the menu</button>
       </div>
     </dialog>
