@@ -602,9 +602,58 @@ if (
       { x: 0.57, y: 0.57, radiusX: 0.045, radiusY: 0.04, startAt: 21, period: 26 },
     ];
     const levelTwoSpillSchedules = [
-      { x: 0.59, y: 0.41, radiusX: 0.046, radiusY: 0.038, startAt: 2, period: 17 },
-      { x: 0.69, y: 0.62, radiusX: 0.05, radiusY: 0.042, startAt: 7, period: 17 },
-      { x: 0.77, y: 0.49, radiusX: 0.044, radiusY: 0.036, startAt: 12, period: 17 },
+      {
+        lane: "upper",
+        x: 0.58,
+        y: 0.42,
+        radiusX: 0.048,
+        radiusY: 0.036,
+        startAt: 2,
+        period: 15,
+        motionX: 0.065,
+        motionY: 0.014,
+        motionSpeed: 0.72,
+        phaseOffset: 0,
+      },
+      {
+        lane: "upper",
+        x: 0.68,
+        y: 0.39,
+        radiusX: 0.042,
+        radiusY: 0.034,
+        startAt: 10,
+        period: 18,
+        motionX: 0.052,
+        motionY: 0.024,
+        motionSpeed: 0.58,
+        phaseOffset: 1.4,
+      },
+      {
+        lane: "lower",
+        x: 0.67,
+        y: 0.66,
+        radiusX: 0.045,
+        radiusY: 0.042,
+        startAt: 5,
+        period: 16,
+        motionX: 0.028,
+        motionY: 0.052,
+        motionSpeed: 0.82,
+        phaseOffset: 0.7,
+      },
+      {
+        lane: "lower",
+        x: 0.74,
+        y: 0.61,
+        radiusX: 0.04,
+        radiusY: 0.038,
+        startAt: 13,
+        period: 19,
+        motionX: 0.045,
+        motionY: 0.032,
+        motionSpeed: 0.64,
+        phaseOffset: 2.1,
+      },
     ];
     const spillFade = 0.6;
     const spillDuration = 3.2;
@@ -619,13 +668,22 @@ if (
       return opacity;
     };
 
-    const makeSpill = (width, height, schedule, opacity, seed) => ({
-      x: width * schedule.x,
-      y: height * schedule.y,
+    const makeSpill = (width, height, schedule, opacity, seed, phase = 0) => ({
+      x: width * (
+        schedule.x
+        + (schedule.motionX || 0) * Math.sin(phase * (schedule.motionSpeed || 1) + (schedule.phaseOffset || 0))
+      ),
+      y: height * (
+        schedule.y
+        + (schedule.motionY || 0) * Math.cos(phase * (schedule.motionSpeed || 1) * 0.82 + (schedule.phaseOffset || 0))
+      ),
       radiusX: width * schedule.radiusX,
       radiusY: height * schedule.radiusY,
       opacity,
       seed,
+      lane: schedule.lane || null,
+      warning: schedule.lane ? phase < 1.15 : false,
+      active: schedule.lane ? phase >= 1.15 && phase < 4.35 : opacity >= 0.65,
     });
 
     const getInkSpills = (width, height) => {
@@ -642,6 +700,7 @@ if (
           },
           getSpillOpacity(phase, 0.7, 3.6),
           0,
+          phase,
         )];
       }
 
@@ -652,12 +711,15 @@ if (
         const period = schedule.period * periodMultiplier;
         const startAt = schedule.startAt * periodMultiplier;
         const phase = ((elapsed - startAt) % period + period) % period;
+        const warningDuration = activeLevel === 2 ? 1.15 : spillFade;
+        const activeDuration = activeLevel === 2 ? 3.2 : spillDuration;
         return makeSpill(
           width,
           height,
           schedule,
-          getSpillOpacity(phase, activeLevel === 2 ? 0.45 : spillFade, activeLevel === 2 ? 3.8 : spillDuration),
+          getSpillOpacity(phase, warningDuration, activeDuration),
           index,
+          phase,
         );
       });
     };
@@ -799,7 +861,10 @@ if (
         }
 
         spills.forEach((spill) => {
-          if (spill.opacity < 0.65) return;
+          if (
+            spill.opacity < 0.65
+            || (activeLevel === 2 && spill.lane !== mirror.lane)
+          ) return;
           const distance = segmentEllipseIntersection(mirror, targetLineEnd, spill);
           if (distance !== null && distance < blockingDistance) {
             blockingSpill = spill;
@@ -841,6 +906,12 @@ if (
         ? beamStates.flatMap((beam, index) => beam.aligned ? [index] : [])
         : beamStates[0].aligned ? [0] : [];
       const activeBeam = beamStates[activeMirrorIndex] || beamStates[0];
+      const warningLanes = activeLevel === 2
+        ? spills
+          .filter((spill) => spill.warning)
+          .map((spill) => spill.lane)
+          .filter((lane, index, lanes) => lanes.indexOf(lane) === index)
+        : [];
 
       return {
         sun,
@@ -863,6 +934,7 @@ if (
         spills,
         beamBlocked: beamStates.some((beam) => beam.blockingSpill !== null),
         blockingSpill: activeBeam.blockingSpill,
+        warningLanes,
         baseMirrorAngle: activeBeam.baseMirrorAngle,
         mirrorAngle: activeBeam.mirrorAngle,
         reflectedAngle: activeBeam.reflectedAngle,
