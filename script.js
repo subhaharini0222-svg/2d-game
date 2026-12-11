@@ -286,6 +286,7 @@ if (
     let lastMirrorEffectAt = 0;
     const settingsStorageKey = "ink-stroke-heliostat-settings";
     const highScoreStorageKey = "ink-stroke-heliostat-high-score";
+    const levelOneCompletedStorageKey = "ink-stroke-heliostat-level-one-completed";
     const settingsDefaults = {
       musicEnabled: true,
       effectsEnabled: true,
@@ -354,6 +355,23 @@ if (
       return 0;
     };
 
+    const loadLevelOneCompletion = () => {
+      try {
+        return window.localStorage.getItem(levelOneCompletedStorageKey) === "true";
+      } catch (error) {
+        console.error("Unable to read Level 1 completion.", error);
+        return false;
+      }
+    };
+
+    const saveLevelOneCompletion = () => {
+      try {
+        window.localStorage.setItem(levelOneCompletedStorageKey, "true");
+      } catch (error) {
+        console.error("Unable to save Level 1 completion.", error);
+      }
+    };
+
     const saveHighScore = (candidateScore) => {
       if (candidateScore <= highScore) return;
       highScore = candidateScore;
@@ -365,6 +383,7 @@ if (
     };
 
     highScore = loadSavedHighScore();
+    levelTwoUnlocked = loadLevelOneCompletion();
 
     const loadedSettings = loadSavedSettings();
     if (loadedSettings) {
@@ -1635,6 +1654,7 @@ if (
       if (victoryShown || gameOver || activeLevel !== 1) return;
       victoryShown = true;
       levelTwoUnlocked = true;
+      saveLevelOneCompletion();
       levelOneTutorialCompleted = true;
       stopAnimation();
       paused = false;
@@ -2119,6 +2139,7 @@ if (
         studio.classList.toggle("high-contrast", settingsDefaults.highContrast);
       }
       syncAudioButtons();
+      levelTwoMenuButton.hidden = !levelTwoUnlocked;
       updateLevelPresentation();
       updateMasterVolume();
       updateMusicPlayback();
@@ -2239,6 +2260,7 @@ if (
     }
 
     syncAudioButtons();
+    levelTwoMenuButton.hidden = !levelTwoUnlocked;
     updateLevelPresentation();
     updateHud(getScene(16, 9));
     updateMirrorReadout(getScene(16, 9));
