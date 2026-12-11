@@ -42,6 +42,37 @@
             <p class="menu-note">Take a breath, adventurer. Your story is just beginning.</p>
           </section>
 
+          <section id="level-two-intro-screen" class="level-two-intro-screen" aria-labelledby="level-two-intro-title" hidden>
+            <header class="game-header">
+              <p class="eyebrow">Level 2 · The twin-lane studio</p>
+              <div class="title-ornament" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div>
+              <h2 id="level-two-intro-title" tabindex="-1">Two lanes.<br><span>One shared beam.</span></h2>
+              <p class="tagline">The next parchment introduces a wider heliostat workshop.</p>
+            </header>
+
+            <div class="level-two-intro-grid">
+              <section class="level-two-intro-card" aria-labelledby="level-two-objectives-title">
+                <p class="eyebrow">Objectives</p>
+                <h3 id="level-two-objectives-title">Prepare the twin collectors</h3>
+                <ul>
+                  <li>Observe the upper and lower collector lanes.</li>
+                  <li>Track two independent moving targets.</li>
+                  <li>Use the same mirror controls to study both paths.</li>
+                </ul>
+              </section>
+              <section class="level-two-intro-card" aria-labelledby="level-two-dual-target-title">
+                <p class="eyebrow">Dual-target instructions</p>
+                <h3 id="level-two-dual-target-title">Aim across both lanes</h3>
+                <p>Rotate or drag the sun mirror to follow the reflected beam. In the completed challenge, each collector will need its own illumination; this Part 17 studio is an environment preview only.</p>
+              </section>
+            </div>
+
+            <div class="level-two-intro-actions">
+              <button class="ink-button ink-button-primary" id="enter-level-two" type="button">Enter Level 2 Studio</button>
+              <button class="text-button" id="level-two-intro-back" type="button">Back to Main Menu</button>
+            </div>
+          </section>
+
           <section id="game-screen" class="game-screen" aria-labelledby="game-screen-title" hidden>
             <div class="active-game-screen" id="active-game-screen">
               <header class="game-header game-header-playing">
@@ -62,8 +93,8 @@
                     <span class="difficulty-marks" aria-hidden="true">◆ ◆ ◆</span>
                   </div>
                   <div class="level-two-progress-heading">
-                    <span>Dual target charge</span>
-                    <strong id="level-two-progress-label">0 / 2</strong>
+                    <span>Dual-target setup</span>
+                    <strong id="level-two-progress-label">2 lanes ready</strong>
                   </div>
                   <div
                     class="level-two-progress-track"
@@ -77,10 +108,10 @@
                     <span id="level-two-progress-fill"></span>
                   </div>
                   <div class="level-two-target-status" aria-label="Collector illumination status">
-                    <span class="target-status pending" id="level-two-upper-status" role="status">Upper collector: Awaiting sunlight</span>
-                    <span class="target-status pending" id="level-two-lower-status" role="status">Lower collector: Awaiting sunlight</span>
+                    <span class="target-status pending" id="level-two-upper-status" role="status">Upper collector: Lane ready</span>
+                    <span class="target-status pending" id="level-two-lower-status" role="status">Lower collector: Lane ready</span>
                   </div>
-                  <p class="level-two-lane-status" id="level-two-lane-status">Illuminate both collectors to complete the objective.</p>
+                  <p class="level-two-lane-status" id="level-two-lane-status">Environment preview · Dual-target gameplay is not active yet.</p>
                   <p class="collector-direction-warning" id="collector-direction-warning" role="status" aria-live="polite" hidden></p>
                 </div>
               </div>

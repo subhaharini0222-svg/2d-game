@@ -3,9 +3,12 @@
 const canvas = document.querySelector("#game-canvas");
 const studio = document.querySelector(".studio");
 const startScreen = document.querySelector("#start-screen");
+const levelTwoIntroScreen = document.querySelector("#level-two-intro-screen");
 const gameScreen = document.querySelector("#game-screen");
 const startButton = document.querySelector("#start-game");
 const levelTwoMenuButton = document.querySelector("#level-two-menu-button");
+const enterLevelTwoButton = document.querySelector("#enter-level-two");
+const levelTwoIntroBackButton = document.querySelector("#level-two-intro-back");
 const backButton = document.querySelector("#back-to-menu");
 const instructionsButton = document.querySelector("#how-to-play");
 const settingsButton = document.querySelector("#open-settings");
@@ -108,9 +111,12 @@ if (
   canvas instanceof HTMLCanvasElement &&
   studio instanceof HTMLElement &&
   startScreen instanceof HTMLElement &&
+  levelTwoIntroScreen instanceof HTMLElement &&
   gameScreen instanceof HTMLElement &&
   startButton instanceof HTMLButtonElement &&
   levelTwoMenuButton instanceof HTMLButtonElement &&
+  enterLevelTwoButton instanceof HTMLButtonElement &&
+  levelTwoIntroBackButton instanceof HTMLButtonElement &&
   backButton instanceof HTMLButtonElement &&
   instructionsButton instanceof HTMLButtonElement &&
   settingsButton instanceof HTMLButtonElement &&
@@ -229,6 +235,7 @@ if (
     let levelOnePlayTime = 0;
     let activeLevel = 1;
     let levelTwoUnlocked = false;
+    let levelTwoSetupMode = false;
     let levelOneTutorialCompleted = false;
     let levelTwoProgressByLane = [0, 0];
     let levelOneFinalScore = 0;
@@ -938,6 +945,43 @@ if (
       context.restore();
     };
 
+    const drawLevelTwoMounts = (width, height) => {
+      const mounts = [
+        { x: width * 0.61, y: height * 0.45, rotation: -0.18 },
+        { x: width * 0.84, y: height * 0.73, rotation: 0.22 },
+      ];
+
+      mounts.forEach((mount) => {
+        const radius = Math.min(width * 0.035, height * 0.075);
+        context.save();
+        context.translate(mount.x, mount.y);
+        context.rotate(mount.rotation);
+        context.strokeStyle = "#684a2c";
+        context.fillStyle = "#b58b50";
+        context.lineWidth = Math.max(2, radius * 0.12);
+        context.beginPath();
+        context.moveTo(-radius * 0.7, radius * 0.8);
+        context.lineTo(-radius * 0.35, radius * 0.25);
+        context.lineTo(radius * 0.35, radius * 0.25);
+        context.lineTo(radius * 0.7, radius * 0.8);
+        context.closePath();
+        context.fill();
+        context.stroke();
+        context.beginPath();
+        context.arc(0, 0, radius * 0.58, 0, Math.PI * 2);
+        context.fillStyle = "#ead6ad";
+        context.fill();
+        context.stroke();
+        context.beginPath();
+        context.moveTo(-radius * 1.15, 0);
+        context.lineTo(radius * 1.15, 0);
+        context.strokeStyle = "#58422e";
+        context.lineWidth = Math.max(3, radius * 0.18);
+        context.stroke();
+        context.restore();
+      });
+    };
+
     const drawInkSpill = (spill, phase, blocking = false) => {
       if (spill.opacity <= 0.01) return;
       const wobble = shouldReduceMotion() ? 0 : Math.sin(phase * 2 + spill.seed) * 0.012;
@@ -1113,6 +1157,7 @@ if (
       const gearRadius = Math.min(width * 0.038, height * 0.09);
       drawGear(machineX - baseWidth * 0.31, groundY - height * 0.065, gearRadius, phase * 0.32);
       drawGear(machineX + baseWidth * 0.31, groundY - height * 0.065, gearRadius * 0.78, -phase * 0.4);
+      if (activeLevel === 2) drawLevelTwoMounts(width, height);
 
       context.beginPath();
       context.arc(scene.mirror.x, scene.mirror.y, height * 0.052, 0, Math.PI * 2);
@@ -1348,22 +1393,27 @@ if (
 
     const updateLevelTwoProgress = (scene = null) => {
       const total = levelTwoProgressByLane.filter((value) => value > 0).length;
-      levelTwoProgressFill.style.transform = `scaleX(${total / levelTwoAlignmentGoal})`;
-      levelTwoProgress.setAttribute("aria-valuenow", String(total));
-      levelTwoProgressLabel.textContent = `${total} / ${levelTwoAlignmentGoal}`;
+      const setupReady = levelTwoSetupMode;
+      levelTwoProgressFill.style.transform = `scaleX(${setupReady ? 1 : total / levelTwoAlignmentGoal})`;
+      levelTwoProgress.setAttribute("aria-valuenow", String(setupReady ? levelTwoAlignmentGoal : total));
+      levelTwoProgressLabel.textContent = setupReady ? "2 lanes ready" : `${total} / ${levelTwoAlignmentGoal}`;
       const updateTargetStatus = (element, lane, index) => {
         const charged = levelTwoProgressByLane[index] > 0;
         const illuminated = scene && scene.alignedCollectorIndex === index;
-        element.classList.toggle("active", Boolean(illuminated));
-        element.classList.toggle("complete", !illuminated && charged);
-        element.classList.toggle("pending", !illuminated && !charged);
-        element.textContent = `${lane} collector: ${illuminated ? "Illuminated now" : charged ? "Charged" : "Awaiting sunlight"}`;
+        element.classList.toggle("active", !setupReady && Boolean(illuminated));
+        element.classList.toggle("complete", setupReady || (!illuminated && charged));
+        element.classList.toggle("pending", !setupReady && !illuminated && !charged);
+        element.textContent = setupReady
+          ? `${lane} collector: Lane ready`
+          : `${lane} collector: ${illuminated ? "Illuminated now" : charged ? "Charged" : "Awaiting sunlight"}`;
       };
       updateTargetStatus(levelTwoUpperStatus, "Upper", 0);
       updateTargetStatus(levelTwoLowerStatus, "Lower", 1);
-      levelTwoLaneStatus.textContent = total === levelTwoAlignmentGoal
-        ? "Dual-target objective complete!"
-        : "Illuminate each moving collector once.";
+      levelTwoLaneStatus.textContent = setupReady
+        ? "Environment preview · Dual-target gameplay is not active yet."
+        : total === levelTwoAlignmentGoal
+          ? "Dual-target objective complete!"
+          : "Illuminate each moving collector once.";
     };
 
     const updateLevelPresentation = () => {
@@ -1372,7 +1422,9 @@ if (
       timerDisplay.setAttribute("aria-label", `Level ${activeLevel} time remaining`);
       levelObjectiveLabel.textContent = `Level ${activeLevel} objective`;
       levelObjectiveTitle.textContent = levelTwo
-        ? "Illuminate both moving collectors"
+        ? levelTwoSetupMode
+          ? "Prepare both collector lanes"
+          : "Illuminate both moving collectors"
         : "Illuminate the Moving Collector";
       collectorMotionLabel.textContent = levelTwo ? "Independent lanes" : "Moving target";
       levelTwoProgressContainer.hidden = !levelTwo;
@@ -1386,12 +1438,16 @@ if (
             : "Standard";
       }
       if (gameTitle instanceof HTMLElement) {
-        gameTitle.textContent = levelTwo ? "Level 2 – Dual Target Challenge" : "Guide the sunlight";
+        gameTitle.textContent = levelTwo
+          ? levelTwoSetupMode
+            ? "Level 2 – Twin-Lane Studio"
+            : "Level 2 – Dual Target Challenge"
+          : "Guide the sunlight";
       }
       canvas.setAttribute(
         "aria-label",
         levelTwo
-          ? "Level 2 dual target challenge. Use the arrow keys or drag the sun mirror to aim the moving light beam at both collector lanes."
+          ? "Level 2 twin-lane studio preview. Use the arrow keys or drag the sun mirror to study both collector lanes."
           : "Level 1 heliostat workshop. Use the arrow keys or drag the sun mirror to aim the moving light beam at the collector.",
       );
       updateLevelTwoProgress();
@@ -1414,18 +1470,18 @@ if (
       if (pressureWarning.textContent !== pressureWarningText) {
         pressureWarning.textContent = pressureWarningText;
       }
-      pressureWarning.hidden = state === "safe";
+      pressureWarning.hidden = state === "safe" || levelTwoSetupMode;
       collectorMotionArrow.textContent = scene.collectorDirections[0] ? "→" : "←";
-      saveHighScore(score);
-      const scoreText = String(score);
+      if (!levelTwoSetupMode) saveHighScore(score);
+      const scoreText = levelTwoSetupMode ? "—" : String(score);
       if (scoreValue.textContent !== scoreText) scoreValue.textContent = scoreText;
       const highScoreText = String(highScore);
       if (highScoreValue.textContent !== highScoreText) highScoreValue.textContent = highScoreText;
-      const alignmentText = String(alignmentCount);
+      const alignmentText = levelTwoSetupMode ? "2" : String(alignmentCount);
       if (alignmentCountValue.textContent !== alignmentText) alignmentCountValue.textContent = alignmentText;
-      const timeText = formatTime(remainingTime);
+      const timeText = levelTwoSetupMode ? "SETUP" : formatTime(remainingTime);
       if (remainingTimeValue.textContent !== timeText) remainingTimeValue.textContent = timeText;
-      const lowTime = remainingTime <= 20;
+      const lowTime = !levelTwoSetupMode && remainingTime <= 20;
       timerDisplay.classList.toggle("is-low-time", lowTime);
       lowTimeWarning.hidden = !lowTime;
       const difficultyIndex = getLevelOneDifficultyIndex();
@@ -1448,7 +1504,9 @@ if (
       }
       const statusText = scene.aligned
         ? activeLevel === 2
-          ? `Sunlight ON · ${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} Collector Illuminated!`
+          ? levelTwoSetupMode
+            ? `Preview · ${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} lane illuminated`
+            : `Sunlight ON · ${scene.alignedCollectorIndex === 0 ? "Upper" : "Lower"} Collector Illuminated!`
           : "Sunlight ON · Collector Illuminated!"
         : scene.beamBlocked
           ? "Sunlight OFF · Ink spill blocks the collector path!"
@@ -1694,7 +1752,7 @@ if (
       if (activeLevel === 1 && !tutorialActive) levelOnePlayTime += delta;
       const easing = shouldReduceMotion() ? 1 : 1 - Math.exp(-16 * delta);
       mirrorOffset += (targetMirrorOffset - mirrorOffset) * easing;
-      if (!tutorialActive) remainingTime = Math.max(0, remainingTime - delta);
+      if (!tutorialActive && !levelTwoSetupMode) remainingTime = Math.max(0, remainingTime - delta);
 
       const scene = paint();
       if (scene) {
@@ -1702,7 +1760,7 @@ if (
         if (alignedIndex >= 0 && alignedIndex !== illuminatedCollectorIndex) {
           collectorSuccessAt = elapsed;
           collectorSuccessIndex = alignedIndex;
-          if (!tutorialActive && !gameOver && !victoryShown) {
+          if (!tutorialActive && !levelTwoSetupMode && !gameOver && !victoryShown) {
             const alignmentBonus = activeLevel === 1 ? 5 : 0;
             score += 10 + alignmentBonus;
             alignmentCount += 1;
@@ -1732,7 +1790,7 @@ if (
         }
         illuminatedCollectorIndex = alignedIndex;
         if (tutorialActive && tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
-        if (!tutorialActive || tutorialStep >= 2) {
+        if ((!tutorialActive || tutorialStep >= 2) && !levelTwoSetupMode) {
           const difficultyMultiplier = getDifficultyProfile().pressureMultiplier;
           const incorrectRate = (activeLevel === 2 ? 5.2 : 4.5) * difficultyMultiplier;
           const coolingRate = (activeLevel === 2 ? 8.5 : 8) * difficultyMultiplier;
@@ -1746,17 +1804,17 @@ if (
         updateHud(scene);
         updateTutorial(scene);
         if (tutorialCompletePending) return;
-        if (!tutorialActive && pressure >= 100) {
+        if (!tutorialActive && !levelTwoSetupMode && pressure >= 100) {
           gameOverReason = "pressure";
           endGame();
           return;
         }
-        if (!tutorialActive && remainingTime <= 0) {
+        if (!tutorialActive && !levelTwoSetupMode && remainingTime <= 0) {
           gameOverReason = "time";
           endGame();
           return;
         }
-        if (activeLevel === 2 && levelTwoProgressByLane.every((value) => value > 0)) {
+        if (!levelTwoSetupMode && activeLevel === 2 && levelTwoProgressByLane.every((value) => value > 0)) {
           showLevelTwoComplete();
           return;
         }
@@ -1829,11 +1887,12 @@ if (
         levelTwoFinalScore = 0;
       }
       activeLevel = level;
-      pressure = activeLevel === 1 ? 20 : 35;
+      levelTwoSetupMode = activeLevel === 2;
+      pressure = 20;
       score = 0;
       alignmentCount = 0;
       const profile = getDifficultyProfile();
-      remainingTime = activeLevel === 1 ? 120 : profile.levelTwoTime;
+      remainingTime = activeLevel === 1 ? 120 : levelTwoSetupMode ? 0 : profile.levelTwoTime;
       levelTwoProgressByLane = [0, 0];
       lastCollectorDirections = [null, null];
       directionWarningUntil = 0;
@@ -1903,15 +1962,31 @@ if (
       levelCompleteScreen.hidden = true;
       levelTwoCompleteScreen.hidden = true;
       finalVictoryScreen.hidden = true;
+      levelTwoIntroScreen.hidden = true;
       startScreen.hidden = false;
       levelTwoMenuButton.hidden = !levelTwoUnlocked;
       updateMusicPlayback();
       startButton.focus();
     };
 
+    const showLevelTwoIntro = () => {
+      if (!levelTwoUnlocked) return;
+      stopAnimation();
+      paused = false;
+      activeGameScreen.classList.remove("is-paused");
+      pauseOverlay.hidden = true;
+      gameScreen.hidden = true;
+      levelTwoIntroScreen.hidden = false;
+      startScreen.hidden = true;
+      updateMusicPlayback();
+      const introTitle = levelTwoIntroScreen.querySelector("#level-two-intro-title");
+      if (introTitle instanceof HTMLElement) introTitle.focus();
+    };
+
     const startLevel = (level) => {
       if (!resetGame(level)) return;
       startScreen.hidden = true;
+      levelTwoIntroScreen.hidden = true;
       gameScreen.hidden = false;
       activeGameScreen.hidden = false;
       unlockAudio();
@@ -1928,7 +2003,7 @@ if (
     else window.addEventListener("resize", paint);
 
     startButton.addEventListener("click", () => startLevel(1));
-    levelTwoMenuButton.addEventListener("click", () => startLevel(2));
+    levelTwoMenuButton.addEventListener("click", showLevelTwoIntro);
 
     backButton.addEventListener("click", showMainMenu);
 
@@ -1972,14 +2047,16 @@ if (
       renderTutorialStep();
     });
 
-    continueLevelTwoButton.addEventListener("click", () => startLevel(2));
+    continueLevelTwoButton.addEventListener("click", showLevelTwoIntro);
     replayLevelOneButton.addEventListener("click", () => startLevel(1));
     victoryMainMenuButton.addEventListener("click", showMainMenu);
     continueFinalVictoryButton.addEventListener("click", showFinalVictory);
-    replayLevelTwoButton.addEventListener("click", () => startLevel(2));
+    replayLevelTwoButton.addEventListener("click", showLevelTwoIntro);
     levelTwoCompletionMenuButton.addEventListener("click", showMainMenu);
     playAgainButton.addEventListener("click", () => startLevel(1));
     finalMainMenuButton.addEventListener("click", showMainMenu);
+    enterLevelTwoButton.addEventListener("click", () => startLevel(2));
+    levelTwoIntroBackButton.addEventListener("click", showMainMenu);
 
     const toggleMusic = () => {
       musicEnabled = !musicEnabled;
