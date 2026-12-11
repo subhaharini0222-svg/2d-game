@@ -606,8 +606,8 @@ if (
         lane: "upper",
         x: 0.58,
         y: 0.42,
-        radiusX: 0.048,
-        radiusY: 0.036,
+        radiusX: 0.062,
+        radiusY: 0.048,
         startAt: 2,
         period: 15,
         motionX: 0.065,
@@ -619,8 +619,8 @@ if (
         lane: "upper",
         x: 0.68,
         y: 0.39,
-        radiusX: 0.042,
-        radiusY: 0.034,
+        radiusX: 0.055,
+        radiusY: 0.044,
         startAt: 10,
         period: 18,
         motionX: 0.052,
@@ -632,8 +632,8 @@ if (
         lane: "lower",
         x: 0.67,
         y: 0.66,
-        radiusX: 0.045,
-        radiusY: 0.042,
+        radiusX: 0.058,
+        radiusY: 0.05,
         startAt: 5,
         period: 16,
         motionX: 0.028,
@@ -645,8 +645,8 @@ if (
         lane: "lower",
         x: 0.74,
         y: 0.61,
-        radiusX: 0.04,
-        radiusY: 0.038,
+        radiusX: 0.052,
+        radiusY: 0.046,
         startAt: 13,
         period: 19,
         motionX: 0.045,
@@ -668,7 +668,7 @@ if (
       return opacity;
     };
 
-    const makeSpill = (width, height, schedule, opacity, seed, phase = 0) => ({
+    const makeSpill = (width, height, schedule, opacity, seed, phase = 0, warning = false) => ({
       x: width * (
         schedule.x
         + (schedule.motionX || 0) * Math.sin(phase * (schedule.motionSpeed || 1) + (schedule.phaseOffset || 0))
@@ -682,7 +682,7 @@ if (
       opacity,
       seed,
       lane: schedule.lane || null,
-      warning: schedule.lane ? phase < 1.15 : false,
+      warning,
       active: schedule.lane ? phase >= 1.15 && phase < 4.35 : opacity >= 0.65,
     });
 
@@ -713,13 +713,19 @@ if (
         const phase = ((elapsed - startAt) % period + period) % period;
         const warningDuration = activeLevel === 2 ? 1.15 : spillFade;
         const activeDuration = activeLevel === 2 ? 3.2 : spillDuration;
+        const warning = activeLevel === 2
+          ? phase < warningDuration || phase > period - warningDuration
+          : false;
         return makeSpill(
           width,
           height,
           schedule,
-          getSpillOpacity(phase, warningDuration, activeDuration),
+          warning && phase > period - warningDuration
+            ? 0.22
+            : getSpillOpacity(phase, warningDuration, activeDuration),
           index,
           phase,
+          warning,
         );
       });
     };
@@ -912,6 +918,12 @@ if (
           .map((spill) => spill.lane)
           .filter((lane, index, lanes) => lanes.indexOf(lane) === index)
         : [];
+      const blockedLanes = activeLevel === 2
+        ? beamStates
+          .filter((beam) => beam.blockingSpill !== null)
+          .map((beam) => beam.mirror.lane)
+          .filter((lane, index, lanes) => lanes.indexOf(lane) === index)
+        : [];
 
       return {
         sun,
@@ -935,6 +947,7 @@ if (
         beamBlocked: beamStates.some((beam) => beam.blockingSpill !== null),
         blockingSpill: activeBeam.blockingSpill,
         warningLanes,
+        blockedLanes,
         baseMirrorAngle: activeBeam.baseMirrorAngle,
         mirrorAngle: activeBeam.mirrorAngle,
         reflectedAngle: activeBeam.reflectedAngle,
@@ -1218,6 +1231,16 @@ if (
       context.shadowBlur = 0;
       context.globalAlpha = spill.opacity * (0.18 + Math.sin(phase * 2.4 + spill.seed) * 0.04);
       strokeLine(-radiusX * 0.45, -radiusY * 0.34, radiusX * 0.04, -radiusY * 0.48, "#9a907a", Math.max(1, radiusY * 0.035));
+      if (spill.warning) {
+        context.globalAlpha = 0.55 + (shouldReduceMotion() ? 0 : Math.sin(phase * 5) * 0.18);
+        context.strokeStyle = "#9b3d2c";
+        context.lineWidth = Math.max(2, radiusY * 0.08);
+        context.setLineDash([Math.max(5, radiusX * 0.18), Math.max(4, radiusX * 0.14)]);
+        context.beginPath();
+        context.ellipse(0, 0, radiusX * 1.32, radiusY * 1.38, 0, 0, Math.PI * 2);
+        context.stroke();
+        context.setLineDash([]);
+      }
       if (blocking) {
         context.globalAlpha = 0.72 + (shouldReduceMotion() ? 0 : Math.sin(phase * 5) * 0.12);
         context.strokeStyle = "#f1c766";
@@ -1599,8 +1622,12 @@ if (
       const pressureStateText = state[0].toUpperCase() + state.slice(1);
       if (pressureState.textContent !== pressureStateText) pressureState.textContent = pressureStateText;
       const pressureWarningText = state === "critical"
-        ? "Critical pressure! Illuminate the collector now!"
-        : "Pressure rising! Realign the collector.";
+        ? activeLevel === 2
+          ? "Critical pressure! Illuminate both lanes now!"
+          : "Critical pressure! Illuminate the collector now!"
+        : activeLevel === 2
+          ? "Pressure rising! Re-align either missed lane."
+          : "Pressure rising! Realign the collector.";
       if (pressureWarning.textContent !== pressureWarningText) {
         pressureWarning.textContent = pressureWarningText;
       }
@@ -1646,7 +1673,15 @@ if (
       if (sunlightStatusText.textContent !== statusText) sunlightStatusText.textContent = statusText;
       sunlightStatus.classList.toggle("is-illuminated", scene.aligned);
       collectorNotification.hidden = elapsed >= collectorNotificationUntil;
-      inkWarning.hidden = !scene.beamBlocked;
+      const warningLaneNames = scene.warningLanes.map((lane) => lane === "upper" ? "Upper" : "Lower");
+      const blockedLaneNames = scene.blockedLanes.map((lane) => lane === "upper" ? "Upper" : "Lower");
+      inkWarning.hidden = blockedLaneNames.length === 0 && warningLaneNames.length === 0;
+      if (!inkWarning.hidden) {
+        const activeNames = blockedLaneNames.length > 0 ? blockedLaneNames : warningLaneNames;
+        inkWarning.textContent = blockedLaneNames.length > 0
+          ? `${activeNames.join(" & ")} lane spill blocks sunlight! Switch mirrors or wait for it to clear.`
+          : `${activeNames.join(" & ")} lane spill approaching — prepare to switch mirrors.`;
+      }
       if (activeLevel === 2) updateLevelTwoProgress(scene);
 
       if (state === "critical" && lastPressureStatus !== "critical") playEffect("critical");
@@ -1930,14 +1965,22 @@ if (
         if (tutorialActive && tutorialStep === 1 && scene.aligned) tutorialSawAlignment = true;
         if (!tutorialActive || tutorialStep >= 2) {
           const difficultyMultiplier = getDifficultyProfile().pressureMultiplier;
-          const incorrectRate = (activeLevel === 2 ? 5.2 : 4.5) * difficultyMultiplier;
+          const incorrectRate = (activeLevel === 2 ? 6.2 : 4.5) * difficultyMultiplier;
           const coolingRate = activeLevel === 2
             ? (8.5 + Math.max(0, alignedIndices.length - 1) * 3) * difficultyMultiplier
             : 8 * difficultyMultiplier;
+          const blockedLanePenalty = activeLevel === 2
+            ? scene.blockedLanes.length * 1.4 * difficultyMultiplier
+            : 0;
+          const pressureDelta = activeLevel === 2
+            ? alignedIndices.length * -coolingRate
+              + (2 - alignedIndices.length) * incorrectRate
+              + blockedLanePenalty
+            : (scene.aligned ? -coolingRate : incorrectRate);
           const pressureLimit = tutorialActive ? 78 : 100;
           pressure = Math.max(0, Math.min(
             pressureLimit,
-            pressure + (alignedIndices.length > 0 ? -coolingRate : incorrectRate) * delta,
+            pressure + pressureDelta * delta,
           ));
         }
         updateDirectionWarnings(scene);
